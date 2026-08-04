@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Verde & Raíces",
+    "slug": "verde-y-raices",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0d1117"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.bootcamp.verdeyraices"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0d1117"
+      },
+      "package": "com.bootcamp.verdeyraices"
+    },
+    "sdkVersion": "57.0.0"
+  }
+}
