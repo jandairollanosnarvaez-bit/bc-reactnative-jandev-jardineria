@@ -1,5 +1,22 @@
 // ============================================
+// TYPES — Semana 02
+// Dominio: Jardinería 🌱
+// ============================================
+
+export type Sunlight = 'Sol pleno' | 'Sombra parcial' | 'Sombra total';
+
+export interface Item {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  sunlight: Sunlight;
+}
+
+// ============================================
 // THEME — Semana 02
+// Dominio: Jardinería 🌱
 // Constantes de estilo globales.
 // Úsalas en todos los StyleSheet del proyecto.
 // ============================================
@@ -19,10 +36,9 @@ export const COLORS = {
   textSecondary: '#8b949e',
   textMuted: '#6e7681',
 
-  // Acento — puedes cambiar este color según tu dominio
-  // Ejemplos: '#3fb950' (verde), '#f0883e' (naranja), '#a5d6ff' (azul claro)
-  accent: '#61DAFB',
-  accentDim: '#61DAFB33',
+  // Acento — verde, acorde al dominio de jardinería
+  accent: '#3fb950',
+  accentDim: '#3fb95033',
 
   // Semánticos
   success: '#3fb950',

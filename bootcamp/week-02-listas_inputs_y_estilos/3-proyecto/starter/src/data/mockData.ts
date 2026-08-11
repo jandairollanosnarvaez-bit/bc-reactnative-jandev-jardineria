@@ -2,67 +2,104 @@ import { Item } from '../types';
 
 // ============================================
 // MOCK DATA — Semana 02
-// Reemplaza estos items genéricos con datos
-// reales de tu dominio asignado.
-//
-// REQUISITO: mínimo 10 items
+// Dominio: Jardinería 🌱
 // ============================================
 
-// TODO: Renombra ITEMS a algo descriptivo de tu dominio
-//       Ejemplo: BOOKS, MEDICINES, MEMBERS, DISHES...
-// TODO: Actualiza el tipo Item con los campos de tu dominio
-// TODO: Rellena con datos reales y variados de tu dominio
-
-export const ITEMS: Item[] = [
+export const PLANTS: Item[] = [
   {
     id: '1',
-    name: 'Elemento 01',
-    // TODO: agregar campos de tu dominio
+    name: 'Suculenta Echeveria',
+    category: 'Suculenta',
+    price: 12000,
+    stock: 25,
+    sunlight: 'Sol pleno',
   },
   {
     id: '2',
-    name: 'Elemento 02',
-    // TODO: agregar campos de tu dominio
+    name: 'Potus Dorado',
+    category: 'Ornamental',
+    price: 18000,
+    stock: 14,
+    sunlight: 'Sombra parcial',
   },
   {
     id: '3',
-    name: 'Elemento 03',
-    // TODO: agregar campos de tu dominio
+    name: 'Albahaca',
+    category: 'Aromática',
+    price: 8000,
+    stock: 30,
+    sunlight: 'Sol pleno',
   },
   {
     id: '4',
-    name: 'Elemento 04',
-    // TODO: agregar campos de tu dominio
+    name: 'Limonero Enano',
+    category: 'Frutal',
+    price: 45000,
+    stock: 8,
+    sunlight: 'Sol pleno',
   },
   {
     id: '5',
-    name: 'Elemento 05',
-    // TODO: agregar campos de tu dominio
+    name: 'Helecho Boston',
+    category: 'Ornamental',
+    price: 22000,
+    stock: 10,
+    sunlight: 'Sombra total',
   },
   {
     id: '6',
-    name: 'Elemento 06',
-    // TODO: agregar campos de tu dominio
+    name: 'Lavanda',
+    category: 'Aromática',
+    price: 15000,
+    stock: 20,
+    sunlight: 'Sol pleno',
   },
   {
     id: '7',
-    name: 'Elemento 07',
-    // TODO: agregar campos de tu dominio
+    name: 'Cactus San Pedro',
+    category: 'Suculenta',
+    price: 28000,
+    stock: 12,
+    sunlight: 'Sol pleno',
   },
   {
     id: '8',
-    name: 'Elemento 08',
-    // TODO: agregar campos de tu dominio
+    name: 'Tomate Cherry',
+    category: 'Frutal',
+    price: 9500,
+    stock: 40,
+    sunlight: 'Sol pleno',
   },
   {
     id: '9',
-    name: 'Elemento 09',
-    // TODO: agregar campos de tu dominio
+    name: 'Romero',
+    category: 'Aromática',
+    price: 10000,
+    stock: 18,
+    sunlight: 'Sol pleno',
   },
   {
     id: '10',
-    name: 'Elemento 10',
-    // TODO: agregar campos de tu dominio
+    name: 'Monstera Deliciosa',
+    category: 'Ornamental',
+    price: 55000,
+    stock: 6,
+    sunlight: 'Sombra parcial',
   },
-  // TODO: puedes agregar más items para hacer la demo más rica
+  {
+    id: '11',
+    name: 'Menta',
+    category: 'Aromática',
+    price: 7000,
+    stock: 35,
+    sunlight: 'Sombra parcial',
+  },
+  {
+    id: '12',
+    name: 'Orquídea Phalaenopsis',
+    category: 'Ornamental',
+    price: 38000,
+    stock: 9,
+    sunlight: 'Sombra total',
+  },
 ];
