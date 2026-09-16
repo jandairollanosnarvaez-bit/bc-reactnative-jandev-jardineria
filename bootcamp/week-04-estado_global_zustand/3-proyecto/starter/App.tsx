@@ -1,4 +1,5 @@
 // App.tsx — Semana 04: Estado Global con Zustand
+// Dominio: Empresa de Jardinería
 // NavigationContainer raíz. No necesita cambios.
 
 import { NavigationContainer } from '@react-navigation/native';

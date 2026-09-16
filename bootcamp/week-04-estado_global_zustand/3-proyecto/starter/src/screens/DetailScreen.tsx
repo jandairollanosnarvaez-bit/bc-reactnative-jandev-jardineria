@@ -1,86 +1,84 @@
 // src/screens/DetailScreen.tsx
-// Pantalla de detalle: muestra la información completa de un ítem
-// y permite guardarlo / quitarlo usando el store de Zustand.
-// Esta pantalla demuestra cómo acceder al store desde cualquier screen.
+// Pantalla de detalle: muestra la información completa de un servicio
+// de jardinería y permite agregarlo/quitarlo de la cotización usando
+// el store de Zustand. Demuestra el acceso al store desde otra screen.
 
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
+import { ITEMS } from '../data/mockData';
+import { useQuoteStore } from '../stores/quoteStore';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { HomeStackParamList } from '../navigation/types';
 
-// TODO: importar el store y el tipo Item
-// import { useSavedStore } from '../stores/savedStore';
-// import type { Item } from '../types';
-// import { ITEMS } from '../data/mockData';
-
 type DetailRouteProp = RouteProp<HomeStackParamList, 'HomeDetail'>;
 
-// ============================================================
-// PANTALLA: DetailScreen
-// ============================================================
+function formatPrice(price: number): string {
+  return `$${price.toLocaleString('es-CO')}`;
+}
+
+function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
 
 export function DetailScreen(): React.JSX.Element {
   const route = useRoute<DetailRouteProp>();
   const { id, name } = route.params;
 
-  // TODO: buscar el ítem completo en ITEMS usando el id de params
-  // const item: Item | undefined = ITEMS.find((i) => i.id === id);
+  const item = ITEMS.find((i) => i.id === id);
 
-  // ──────────────────────────────────────────────────────────
-  // TODO: obtener los selectores del savedStore
-  // ──────────────────────────────────────────────────────────
-  // Usar selectores individuales para evitar re-renders innecesarios:
-  //
-  // const isItemSaved = useSavedStore((state) => state.isItemSaved);
-  // const addItem    = useSavedStore((state) => state.addItem);
-  // const removeItem = useSavedStore((state) => state.removeItem);
-  //
-  // Luego calcular si el ítem actual está guardado:
-  // const isSaved = isItemSaved(id);
+  const isItemSaved = useQuoteStore((state) => state.isItemSaved);
+  const addItem = useQuoteStore((state) => state.addItem);
+  const removeItem = useQuoteStore((state) => state.removeItem);
 
-  // Placeholder hasta que el store esté implementado
-  const isSaved = false;
+  const isSaved = isItemSaved(id);
 
-  // TODO: implementar handleToggleSave
-  // Si el ítem está guardado → removeItem(id)
-  // Si no está guardado → addItem(item)  [necesitas el objeto Item completo]
   const handleToggleSave = (): void => {
-    // TODO: implementar
-    // if (isSaved) {
-    //   removeItem(id);
-    // } else if (item) {
-    //   addItem(item);
-    // }
+    if (isSaved) {
+      removeItem(id);
+    } else if (item) {
+      addItem(item);
+    }
   };
 
   return (
     <View style={styles.container}>
-      {/* Icono / thumbnail del ítem */}
       <View style={styles.hero}>
         <Text style={styles.heroLetter}>{name.charAt(0)}</Text>
       </View>
 
-      {/* Información principal */}
       <View style={styles.info}>
         <Text style={styles.title}>{name}</Text>
-        <Text style={styles.id}>ID: {id}</Text>
+        {item && <Text style={styles.category}>{item.category}</Text>}
 
-        {/* TODO: mostrar la descripción del ítem (item.description) */}
-        {/* TODO: mostrar campos específicos de tu dominio */}
-        <Text style={styles.description}>
-          Adapta esta pantalla a tu dominio: muestra los detalles
-          relevantes de tu ítem aquí.
-        </Text>
+        {item ? (
+          <>
+            <Text style={styles.description}>{item.subtitle}</Text>
+
+            <View style={styles.statsRow}>
+              <View style={styles.statBox}>
+                <Text style={styles.statLabel}>Precio</Text>
+                <Text style={styles.statValue}>{formatPrice(item.price)}</Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={styles.statLabel}>Duración</Text>
+                <Text style={styles.statValue}>
+                  {formatDuration(item.durationMinutes)}
+                </Text>
+              </View>
+            </View>
+          </>
+        ) : (
+          <Text style={styles.description}>
+            No se encontró información adicional para este servicio.
+          </Text>
+        )}
       </View>
 
-      {/* ──────────────────────────────────────────────────── */}
-      {/* BOTÓN GUARDAR / QUITAR — conectado al store Zustand  */}
-      {/* ──────────────────────────────────────────────────── */}
-      {/* Este botón demuestra el estado compartido entre pantallas:
-          al guardar aquí, el badge del Tab "Guardados" se actualiza
-          automáticamente sin necesidad de pasar props ni callbacks. */}
       <Pressable
         style={({ pressed }) => [
           styles.saveButton,
@@ -91,16 +89,12 @@ export function DetailScreen(): React.JSX.Element {
         testID="save-button"
       >
         <Text style={[styles.saveButtonText, isSaved && styles.saveButtonTextActive]}>
-          {isSaved ? '★  Guardado' : '☆  Guardar'}
+          {isSaved ? '★  En mi cotización' : '☆  Agregar a cotización'}
         </Text>
       </Pressable>
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: {
@@ -131,8 +125,9 @@ const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h2,
   },
-  id: {
+  category: {
     ...TYPOGRAPHY.label,
+    color: COLORS.accent,
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
@@ -141,6 +136,27 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     lineHeight: 24,
     marginTop: SPACING.sm,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+    marginTop: SPACING.md,
+  },
+  statBox: {
+    flex: 1,
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.md,
+    gap: SPACING.xs,
+  },
+  statLabel: {
+    ...TYPOGRAPHY.label,
+    textTransform: 'uppercase',
+  },
+  statValue: {
+    ...TYPOGRAPHY.h3,
   },
   saveButton: {
     backgroundColor: COLORS.card,

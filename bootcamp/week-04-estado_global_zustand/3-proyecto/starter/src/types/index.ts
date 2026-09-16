@@ -1,15 +1,13 @@
 // src/types/index.ts
-// Interface principal del dominio.
-// TODO: adaptar a tu dominio asignado.
+// Dominio: Empresa de Jardinería
+// Entidad: GardenService (servicio ofrecido por la empresa)
+// Misma entidad usada en las semanas 01-02 y en la API de la semana 06.
 
-export interface Item {
+export interface GardenService {
   id: string;
   name: string;
-  description: string;
-  // TODO: agregar campos específicos de tu dominio
-  // Biblioteca:   author: string; isbn: string; pages: number;
-  // Farmacia:     price: number; stock: number; dosage: string;
-  // Gimnasio:     duration: number; difficulty: 'basic' | 'intermediate' | 'advanced';
-  // Restaurante:  price: number; category: string; isVegetarian: boolean;
-  // Cine:         director: string; year: number; genre: string;
+  subtitle: string;
+  category: string;
+  price: number;
+  durationMinutes: number;
 }

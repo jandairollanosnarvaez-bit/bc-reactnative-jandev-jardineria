@@ -1,6 +1,6 @@
 // src/screens/HomeScreen.tsx
-// Pantalla principal: lista de ítems con navegación al detalle.
-// El estudiante debe adaptar el diseño y los campos a su dominio.
+// Pantalla principal: catálogo de servicios de jardinería con
+// navegación al detalle de cada uno.
 
 import React from 'react';
 import {
@@ -16,32 +16,28 @@ import { useNavigation } from '@react-navigation/native';
 
 import { ITEMS } from '../data/mockData';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { GardenService } from '../types';
 import type { HomeStackParamList } from '../navigation/types';
 
 type HomeScreenNavProp = NativeStackNavigationProp<HomeStackParamList, 'HomeList'>;
 
-// ============================================================
-// SUB-COMPONENTE: ItemCard
-// ============================================================
-// TODO: adaptar la tarjeta a las propiedades específicas de tu dominio.
-//   Mostrar, por ejemplo, price (Farmacia), author (Biblioteca), etc.
+function formatPrice(price: number): string {
+  return `$${price.toLocaleString('es-CO')}`;
+}
 
-interface ItemCardProps {
-  item: Item;
+interface ServiceCardProps {
+  item: GardenService;
   onPress: () => void;
 }
 
-function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
+function ServiceCard({ item, onPress }: ServiceCardProps): React.JSX.Element {
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       onPress={onPress}
       testID={`item-card-${item.id}`}
     >
-      {/* Placeholder del thumbnail */}
       <View style={styles.thumbnail}>
-        {/* TODO: reemplazar con imagen real usando expo-image o Image */}
         <Text style={styles.thumbnailText}>{item.name.charAt(0)}</Text>
       </View>
 
@@ -50,9 +46,12 @@ function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
           {item.name}
         </Text>
         <Text style={styles.cardDescription} numberOfLines={2}>
-          {item.description}
+          {item.subtitle}
         </Text>
-        {/* TODO: agregar campos específicos de tu dominio aquí */}
+        <View style={styles.cardMeta}>
+          <Text style={styles.cardCategory}>{item.category}</Text>
+          <Text style={styles.cardPrice}>{formatPrice(item.price)}</Text>
+        </View>
       </View>
 
       <Text style={styles.chevron}>›</Text>
@@ -60,19 +59,13 @@ function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
   );
 }
 
-// ============================================================
-// PANTALLA: HomeScreen
-// ============================================================
-
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeScreenNavProp>();
 
-  // TODO: leer los ítems desde un Zustand store (opcional bonus)
-  // o desde la API real de tu dominio (semana 5 — TanStack Query)
   const items = ITEMS;
 
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <ItemCard
+  const renderItem: ListRenderItem<GardenService> = ({ item }) => (
+    <ServiceCard
       item={item}
       onPress={() =>
         navigation.navigate('HomeDetail', { id: item.id, name: item.name })
@@ -88,23 +81,19 @@ export function HomeScreen(): React.JSX.Element {
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        // TODO: agregar un header con estadísticas (total de ítems, etc.)
         ListHeaderComponent={
           <Text style={styles.sectionLabel}>
-            {items.length} ítem{items.length !== 1 ? 's' : ''}
+            {items.length} servicio{items.length !== 1 ? 's' : ''} disponible
+            {items.length !== 1 ? 's' : ''}
           </Text>
         }
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No hay ítems disponibles.</Text>
+          <Text style={styles.emptyText}>No hay servicios disponibles.</Text>
         }
       />
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: {
@@ -159,6 +148,20 @@ const styles = StyleSheet.create({
   },
   cardDescription: {
     ...TYPOGRAPHY.caption,
+  },
+  cardMeta: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: SPACING.xs,
+  },
+  cardCategory: {
+    ...TYPOGRAPHY.label,
+    color: COLORS.accent,
+  },
+  cardPrice: {
+    ...TYPOGRAPHY.label,
+    color: COLORS.textSecondary,
+    fontWeight: '600',
   },
   chevron: {
     ...TYPOGRAPHY.h2,

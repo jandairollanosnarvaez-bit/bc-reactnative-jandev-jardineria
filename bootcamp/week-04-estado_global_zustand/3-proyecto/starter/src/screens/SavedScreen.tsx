@@ -1,7 +1,8 @@
 // src/screens/SavedScreen.tsx
-// Pantalla de guardados: muestra todos los ítems que el usuario guardó.
-// Lee el estado directamente desde el savedStore (sin props).
-// Demuestra que el mismo store Zustand mantiene consistencia entre tabs.
+// Pantalla "Cotización": muestra todos los servicios que el cliente
+// agregó para solicitar cotización. Lee el estado directamente desde
+// el quoteStore (sin props), y refleja siempre el mismo estado que
+// se ve en DetailScreen y en el badge del tab.
 
 import React from 'react';
 import {
@@ -13,22 +14,20 @@ import {
   type ListRenderItem,
 } from 'react-native';
 
+import { useQuoteStore } from '../stores/quoteStore';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { GardenService } from '../types';
 
-// TODO: importar el store
-// import { useSavedStore } from '../stores/savedStore';
+function formatPrice(price: number): string {
+  return `$${price.toLocaleString('es-CO')}`;
+}
 
-// ============================================================
-// SUB-COMPONENTE: SavedItem
-// ============================================================
-
-interface SavedItemProps {
-  item: Item;
+interface QuoteItemProps {
+  item: GardenService;
   onRemove: () => void;
 }
 
-function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
+function QuoteItem({ item, onRemove }: QuoteItemProps): React.JSX.Element {
   return (
     <View style={styles.card}>
       <View style={styles.thumbnail}>
@@ -40,14 +39,14 @@ function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
           {item.name}
         </Text>
         <Text style={styles.cardDescription} numberOfLines={1}>
-          {item.description}
+          {formatPrice(item.price)} · {item.category}
         </Text>
       </View>
 
       <Pressable
         style={({ pressed }) => [styles.removeButton, pressed && { opacity: 0.6 }]}
         onPress={onRemove}
-        accessibilityLabel={`Quitar ${item.name} de guardados`}
+        accessibilityLabel={`Quitar ${item.name} de la cotización`}
       >
         <Text style={styles.removeButtonText}>✕</Text>
       </Pressable>
@@ -55,23 +54,14 @@ function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
   );
 }
 
-// ============================================================
-// PANTALLA: SavedScreen
-// ============================================================
-
 export function SavedScreen(): React.JSX.Element {
-  // TODO: conectar con el savedStore
-  // const items     = useSavedStore((state) => state.items);
-  // const removeItem = useSavedStore((state) => state.removeItem);
-  // const clearAll  = useSavedStore((state) => state.clearAll);
+  const items = useQuoteStore((state) => state.items);
+  const removeItem = useQuoteStore((state) => state.removeItem);
+  const clearAll = useQuoteStore((state) => state.clearAll);
+  const totalPrice = useQuoteStore((state) => state.totalPrice());
 
-  // Placeholder hasta que el store esté implementado
-  const items: Item[] = [];
-  const removeItem = (_id: string): void => {};
-  const clearAll = (): void => {};
-
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <SavedItem item={item} onRemove={() => removeItem(item.id)} />
+  const renderItem: ListRenderItem<GardenService> = ({ item }) => (
+    <QuoteItem item={item} onRemove={() => removeItem(item.id)} />
   );
 
   return (
@@ -86,21 +76,28 @@ export function SavedScreen(): React.JSX.Element {
           items.length > 0 ? (
             <View style={styles.header}>
               <Text style={styles.sectionLabel}>
-                {items.length} guardado{items.length !== 1 ? 's' : ''}
+                {items.length} servicio{items.length !== 1 ? 's' : ''} en cotización
               </Text>
-              {/* TODO: botón "Limpiar todo" usando clearAll del store */}
               <Pressable onPress={clearAll} style={styles.clearButton}>
                 <Text style={styles.clearButtonText}>Limpiar todo</Text>
               </Pressable>
             </View>
           ) : null
         }
+        ListFooterComponent={
+          items.length > 0 ? (
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total estimado</Text>
+              <Text style={styles.totalValue}>{formatPrice(totalPrice)}</Text>
+            </View>
+          ) : null
+        }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>☆</Text>
-            <Text style={styles.emptyTitle}>Sin guardados aún</Text>
+            <Text style={styles.emptyTitle}>Sin servicios en tu cotización</Text>
             <Text style={styles.emptySubtitle}>
-              Ve a la lista principal y guarda tus ítems favoritos.
+              Ve al catálogo y agrega los servicios de jardinería que necesitas.
             </Text>
           </View>
         }
@@ -108,10 +105,6 @@ export function SavedScreen(): React.JSX.Element {
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: {
@@ -189,6 +182,25 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: COLORS.error,
     fontWeight: '600',
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.md,
+    marginTop: SPACING.md,
+  },
+  totalLabel: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.textSecondary,
+  },
+  totalValue: {
+    ...TYPOGRAPHY.h3,
+    color: COLORS.accent,
   },
   emptyContainer: {
     flex: 1,

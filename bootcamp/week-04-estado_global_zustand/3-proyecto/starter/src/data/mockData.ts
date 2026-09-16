@@ -1,57 +1,57 @@
 // src/data/mockData.ts
-// Datos de ejemplo genéricos para el proyecto.
-// El estudiante debe reemplazar estos datos con los de su dominio asignado.
+// Dominio: Empresa de Jardinería
+// Entidad: GardenService
+// Mismos datos usados en la semana 01/02 para mantener coherencia del dominio.
 
-import type { Item } from '../types';
+import type { GardenService } from '../types';
 
-// ============================================================
-// LISTA DE ÍTEMS
-// ============================================================
-// TODO: reemplaza estos ítems con los de tu dominio asignado.
-//   Biblioteca  → libros con author, year, genre
-//   Farmacia    → medicamentos con price, stock, prescription
-//   Gimnasio    → clases con instructor, schedule, capacity
-//   Restaurante → platillos con price, category, spiceLevel
-//   Cine        → películas con director, duration, genre
-export const ITEMS: Item[] = [
+export const ITEMS: GardenService[] = [
   {
     id: '1',
-    name: 'Ítem Uno',
-    description: 'Descripción detallada del primer ítem. Adapta este campo a tu dominio.',
+    name: 'Poda de árboles',
+    subtitle: 'Poda formativa y de mantenimiento para árboles y arbustos',
+    category: 'Mantenimiento',
+    price: 45000,
+    durationMinutes: 90,
   },
   {
     id: '2',
-    name: 'Ítem Dos',
-    description: 'Descripción detallada del segundo ítem. Adapta este campo a tu dominio.',
+    name: 'Diseño de jardines',
+    subtitle: 'Diseño personalizado de espacios verdes residenciales',
+    category: 'Diseño',
+    price: 180000,
+    durationMinutes: 240,
   },
   {
     id: '3',
-    name: 'Ítem Tres',
-    description: 'Descripción detallada del tercer ítem. Adapta este campo a tu dominio.',
+    name: 'Sistema de riego automático',
+    subtitle: 'Instalación de riego por goteo o aspersión',
+    category: 'Riego',
+    price: 220000,
+    durationMinutes: 180,
   },
   {
     id: '4',
-    name: 'Ítem Cuatro',
-    description: 'Descripción detallada del cuarto ítem. Adapta este campo a tu dominio.',
+    name: 'Corte de césped',
+    subtitle: 'Corte, bordeado y recolección de residuos',
+    category: 'Mantenimiento',
+    price: 30000,
+    durationMinutes: 60,
   },
   {
     id: '5',
-    name: 'Ítem Cinco',
-    description: 'Descripción detallada del quinto ítem. Adapta este campo a tu dominio.',
+    name: 'Fertilización y abono',
+    subtitle: 'Aplicación de fertilizantes orgánicos y control de plagas',
+    category: 'Cuidado',
+    price: 55000,
+    durationMinutes: 45,
   },
   {
     id: '6',
-    name: 'Ítem Seis',
-    description: 'Descripción detallada del sexto ítem. Adapta este campo a tu dominio.',
-  },
-  {
-    id: '7',
-    name: 'Ítem Siete',
-    description: 'Descripción detallada del séptimo ítem. Adapta este campo a tu dominio.',
-  },
-  {
-    id: '8',
-    name: 'Ítem Ocho',
-    description: 'Descripción detallada del octavo ítem. Adapta este campo a tu dominio.',
+    name: 'Control de plagas',
+    subtitle: 'Fumigación segura para plagas comunes de jardín',
+    category: 'Cuidado',
+    price: 65000,
+    durationMinutes: 50,
   },
 ];
