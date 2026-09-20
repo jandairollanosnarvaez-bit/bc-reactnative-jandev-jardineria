@@ -1,6 +1,7 @@
 // src/screens/HomeScreen.tsx
-// Pantalla principal: lista de ítems cargada desde la API.
-// TODO: conectar con useItems() y manejar todos los estados de red.
+// Pantalla principal: catálogo de servicios de jardinería cargado
+// desde la API con useQuery. Maneja carga, error, vacío y
+// pull-to-refresh.
 
 import React from 'react';
 import {
@@ -16,24 +17,26 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { GardenService } from '../types';
 import type { RootStackParamList } from '../navigation/types';
-
-// TODO: importar el hook de fetching
-// import { useItems } from '../hooks/useItems';
+import { useItems } from '../hooks/useItems';
 
 type HomeNavProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
+function formatPrice(price: number): string {
+  return `$${price.toLocaleString('es-CO')}`;
+}
+
 // ============================================================
-// SUB-COMPONENTE: ItemCard
+// SUB-COMPONENTE: ServiceCard
 // ============================================================
 
-interface ItemCardProps {
-  item: Item;
+interface ServiceCardProps {
+  item: GardenService;
   onPress: () => void;
 }
 
-function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
+function ServiceCard({ item, onPress }: ServiceCardProps): React.JSX.Element {
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
@@ -41,23 +44,19 @@ function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
       testID={`item-card-${item.id}`}
     >
       <View style={styles.cardAvatar}>
-        {/* TODO: mostrar imagen del ítem si tu API la provee */}
-        <Text style={styles.cardAvatarText}>
-          {String(item.name).charAt(0).toUpperCase()}
-        </Text>
+        <Text style={styles.cardAvatarText}>{item.name.charAt(0).toUpperCase()}</Text>
       </View>
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={1}>
-          {/* TODO: cambiar 'name' por el campo principal de tu dominio */}
           {item.name}
         </Text>
-        {item.description && (
-          <Text style={styles.cardSubtitle} numberOfLines={2}>
-            {item.description}
-          </Text>
-        )}
-        {/* TODO: mostrar campos adicionales de tu dominio */}
-        {/* Ejemplo: <Text style={styles.badge}>{item.price} €</Text> */}
+        <Text style={styles.cardSubtitle} numberOfLines={2}>
+          {item.subtitle}
+        </Text>
+        <View style={styles.cardMeta}>
+          <Text style={styles.badge}>{item.category}</Text>
+          <Text style={styles.price}>{formatPrice(item.price)}</Text>
+        </View>
       </View>
       <Text style={styles.chevron}>›</Text>
     </Pressable>
@@ -71,85 +70,63 @@ function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeNavProp>();
 
-  // TODO: reemplaza este bloque con el hook real
-  // ──────────────────────────────────────────
-  // const { data, isLoading, isError, isFetching, refetch, error } = useItems();
-  //
-  // Placeholders hasta que implementes el hook:
-  const isLoading = false;
-  const isError = false;
-  const isFetching = false;
-  const data: Item[] | undefined = undefined;
-  const refetch = (): void => {};
-  const error: Error | null = null;
+  const { data, isLoading, isError, isFetching, refetch, error } = useItems();
 
-  // ── Estados de carga ─────────────────────────────────────
-
-  // TODO: mostrar spinner solo en el primer fetch (sin caché)
+  // ── Estado de carga (solo el primer fetch, sin caché) ──────
   if (isLoading) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color={COLORS.accent} />
-        <Text style={styles.loadingText}>Cargando...</Text>
+        <Text style={styles.loadingText}>Cargando servicios...</Text>
       </View>
     );
   }
 
-  // TODO: mostrar error con botón de reintentar
+  // ── Estado de error, con botón de reintentar ────────────────
   if (isError) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>❌ No se pudo cargar la lista</Text>
+        <Text style={styles.errorText}>❌ No se pudo cargar el catálogo</Text>
         <Text style={styles.errorDetail}>{(error as Error)?.message}</Text>
-        <Pressable style={styles.retryButton} onPress={refetch}>
+        <Pressable style={styles.retryButton} onPress={() => refetch()}>
           <Text style={styles.retryButtonText}>Reintentar</Text>
         </Pressable>
       </View>
     );
   }
 
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <ItemCard
+  const items = data ?? [];
+
+  const renderItem: ListRenderItem<GardenService> = ({ item }) => (
+    <ServiceCard
       item={item}
       onPress={() =>
-        navigation.navigate('Detail', {
-          id: item.id,
-          name: String(item.name),
-        })
+        navigation.navigate('Detail', { id: item.id, name: item.name })
       }
     />
   );
 
   return (
     <View style={styles.container}>
-      {!data ? (
-        <View style={styles.centered}>
-          <Text style={styles.hint}>
-            Implementa useItems() en src/hooks/useItems.ts para ver los datos
+      <FlatList
+        data={items}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={renderItem}
+        contentContainerStyle={styles.list}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        onRefresh={refetch}
+        refreshing={isFetching && !isLoading}
+        ListEmptyComponent={
+          <View style={styles.centered}>
+            <Text style={styles.emptyText}>No hay servicios disponibles.</Text>
+          </View>
+        }
+        ListHeaderComponent={
+          <Text style={styles.countLabel}>
+            {items.length} servicio{items.length !== 1 ? 's' : ''}
           </Text>
-        </View>
-      ) : (
-        <FlatList
-          data={data}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-          // TODO: pull-to-refresh con refetch
-          onRefresh={refetch}
-          refreshing={isFetching && !isLoading}
-          ListEmptyComponent={
-            <View style={styles.centered}>
-              <Text style={styles.emptyText}>No hay ítems disponibles.</Text>
-            </View>
-          }
-          ListHeaderComponent={
-            <Text style={styles.countLabel}>
-              {data.length} ítem{data.length !== 1 ? 's' : ''}
-            </Text>
-          }
-        />
-      )}
+        }
+      />
     </View>
   );
 }
@@ -190,6 +167,13 @@ const styles = StyleSheet.create({
   cardContent: { flex: 1, gap: SPACING.xs },
   cardTitle: { ...TYPOGRAPHY.body, fontWeight: '600' },
   cardSubtitle: { ...TYPOGRAPHY.caption },
+  cardMeta: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: SPACING.xs,
+  },
+  badge: { ...TYPOGRAPHY.label, color: COLORS.accent },
+  price: { ...TYPOGRAPHY.label, color: COLORS.textSecondary, fontWeight: '600' },
   chevron: { ...TYPOGRAPHY.h2, color: COLORS.textMuted },
   centered: {
     flex: 1,
@@ -209,5 +193,4 @@ const styles = StyleSheet.create({
   },
   retryButtonText: { ...TYPOGRAPHY.body, color: COLORS.background, fontWeight: '600' },
   emptyText: { ...TYPOGRAPHY.body, color: COLORS.textSecondary, textAlign: 'center' },
-  hint: { ...TYPOGRAPHY.caption, textAlign: 'center', color: COLORS.textMuted },
 });

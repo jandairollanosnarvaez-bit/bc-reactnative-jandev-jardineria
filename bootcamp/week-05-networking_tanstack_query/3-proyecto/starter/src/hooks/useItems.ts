@@ -1,53 +1,43 @@
 // src/hooks/useItems.ts
-// Custom hooks que encapsulan la lógica de fetching del dominio.
-// Los componentes consumen estos hooks, no llaman a apiClient directamente.
+// Custom hooks que encapsulan la lógica de fetching del dominio
+// (Empresa de Jardinería). Las pantallas consumen estos hooks,
+// nunca llaman a apiClient directamente.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '../services/api';
-import type { CreateItemPayload, Item } from '../types';
+import { apiClient, mapPostToGardenService } from '../services/api';
+import type { CreateGardenServicePayload, GardenService } from '../types';
 
 // ============================================================
 // QUERY KEY
 // ============================================================
 // Centralizar la queryKey evita errores de typo al invalidar.
-// TODO: renombra según tu dominio: 'books', 'products', 'dishes', etc.
-export const ITEMS_QUERY_KEY = ['items'] as const;
+export const SERVICES_QUERY_KEY = ['garden-services'] as const;
 
 // ============================================================
-// useItems — obtener lista de ítems
+// useItems — obtener el catálogo de servicios
 // ============================================================
-// TODO: implementar la queryFn que llama a tu endpoint real.
-//
-// Ejemplo con JSONPlaceholder (proxy mientras tienes API real):
-//   const { data } = await apiClient.get<Item[]>('/posts?_limit=20');
-//
-// Ejemplo con tu API propia:
-//   const { data } = await apiClient.get<Item[]>('/items');
 
 export function useItems() {
-  return useQuery<Item[]>({
-    queryKey: ITEMS_QUERY_KEY,
+  return useQuery<GardenService[]>({
+    queryKey: SERVICES_QUERY_KEY,
     queryFn: async () => {
-      // TODO: reemplaza '/posts' por el endpoint de tu dominio
-      // La respuesta debe ser un array de objetos que mapees a tu interfaz Item
-      const { data } = await apiClient.get<Item[]>('/posts?_limit=15');
-      return data;
+      const { data } = await apiClient.get('/posts?_limit=15');
+      return data.map(mapPostToGardenService);
     },
   });
 }
 
 // ============================================================
-// useItemById — obtener un ítem individual por ID
+// useItemById — obtener un servicio individual por ID
 // ============================================================
 // Usado en DetailScreen para obtener los detalles completos.
 
 export function useItemById(id: string | number) {
-  return useQuery<Item>({
-    queryKey: [...ITEMS_QUERY_KEY, id],
+  return useQuery<GardenService>({
+    queryKey: [...SERVICES_QUERY_KEY, id],
     queryFn: async () => {
-      // TODO: reemplaza '/posts' por el endpoint de tu dominio
-      const { data } = await apiClient.get<Item>(`/posts/${id}`);
-      return data;
+      const { data } = await apiClient.get(`/posts/${id}`);
+      return mapPostToGardenService(data);
     },
     // La query solo corre si hay un id válido
     enabled: !!id,
@@ -55,45 +45,43 @@ export function useItemById(id: string | number) {
 }
 
 // ============================================================
-// useCreateItem — crear un nuevo ítem
+// useCreateItem — crear un nuevo servicio
 // ============================================================
-// TODO: implementar la mutationFn que hace el POST a tu API.
+// JSONPlaceholder acepta cualquier body en el POST y lo devuelve
+// tal cual con un id nuevo, así que enviamos directamente la forma
+// de GardenService (sin pasar por el mapper de /posts).
 
 export function useCreateItem() {
   const queryClient = useQueryClient();
 
-  return useMutation<Item, Error, CreateItemPayload>({
+  return useMutation<GardenService, Error, CreateGardenServicePayload>({
     mutationFn: async (payload) => {
-      // TODO: reemplaza '/posts' por el endpoint de tu dominio
-      const { data } = await apiClient.post<Item>('/posts', payload);
-      return data;
+      const { data } = await apiClient.post('/posts', payload);
+      return { ...payload, id: data.id as number };
     },
     onSuccess: () => {
       // Invalida el caché → TanStack Query refetch la lista automáticamente
-      queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: SERVICES_QUERY_KEY });
     },
     onError: (error) => {
-      // TODO: mostrar un toast o alerta al usuario con el mensaje de error
-      console.error('Failed to create item:', error.message);
+      console.error('Failed to create garden service:', error.message);
     },
   });
 }
 
 // ============================================================
-// useDeleteItem — eliminar un ítem por ID
+// useDeleteItem — eliminar un servicio por ID
 // ============================================================
-// TODO: implementar si tu dominio lo requiere.
 
 export function useDeleteItem() {
   const queryClient = useQueryClient();
 
   return useMutation<void, Error, string | number>({
     mutationFn: async (id) => {
-      // TODO: reemplaza '/posts' por el endpoint de tu dominio
       await apiClient.delete(`/posts/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: SERVICES_QUERY_KEY });
     },
   });
 }

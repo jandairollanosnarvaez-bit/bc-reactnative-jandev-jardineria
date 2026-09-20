@@ -1,6 +1,6 @@
 // src/screens/DetailScreen.tsx
-// Pantalla de detalle: muestra los campos completos de un ítem.
-// TODO: conectar con useItemById() para obtener datos frescos del servidor.
+// Pantalla de detalle: muestra los campos completos de un servicio
+// de jardinería, obtenidos con useItemById (datos frescos del servidor).
 
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -8,11 +8,34 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
-
-// TODO: importar el hook de detalle
-// import { useItemById } from '../hooks/useItems';
+import { useItemById } from '../hooks/useItems';
 
 type DetailRouteProp = RouteProp<RootStackParamList, 'Detail'>;
+
+function formatPrice(price: number): string {
+  return `$${price.toLocaleString('es-CO')}`;
+}
+
+function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+interface FieldRowProps {
+  label: string;
+  value: string;
+}
+
+function FieldRow({ label, value }: FieldRowProps): React.JSX.Element {
+  return (
+    <View style={styles.fieldRow}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text style={styles.fieldValue}>{value}</Text>
+    </View>
+  );
+}
 
 // ============================================================
 // PANTALLA: DetailScreen
@@ -22,14 +45,7 @@ export function DetailScreen(): React.JSX.Element {
   const route = useRoute<DetailRouteProp>();
   const { id, name } = route.params;
 
-  // TODO: obtener los datos completos del ítem desde la API
-  // ──────────────────────────────────────────────────────
-  // const { data: item, isLoading, isError, refetch } = useItemById(id);
-  //
-  // Placeholders:
-  const isLoading = false;
-  const isError = false;
-  const item = null;
+  const { data: item, isLoading, isError, refetch } = useItemById(id);
 
   if (isLoading) {
     return (
@@ -39,42 +55,33 @@ export function DetailScreen(): React.JSX.Element {
     );
   }
 
-  if (isError) {
+  if (isError || !item) {
     return (
       <View style={styles.centered}>
         <Text style={styles.errorText}>No se pudo cargar el detalle</Text>
-        {/* TODO: agregar botón reintentar con refetch */}
+        <Pressable style={styles.retryButton} onPress={() => refetch()}>
+          <Text style={styles.retryButtonText}>Reintentar</Text>
+        </Pressable>
       </View>
     );
   }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Header del ítem */}
       <View style={styles.hero}>
         <View style={styles.heroIcon}>
           <Text style={styles.heroLetter}>{name.charAt(0)}</Text>
         </View>
-        <Text style={styles.title}>{name}</Text>
-        <Text style={styles.idBadge}>ID: {id}</Text>
+        <Text style={styles.title}>{item.name}</Text>
+        <Text style={styles.idBadge}>ID: {item.id}</Text>
       </View>
 
-      {/* TODO: mostrar los campos del ítem cuando item !== null */}
-      {!item ? (
-        <View style={styles.infoBox}>
-          <Text style={styles.infoText}>
-            Implementa useItemById() en src/hooks/useItems.ts para ver los
-            detalles completos del ítem aquí.
-          </Text>
-        </View>
-      ) : (
-        <View style={styles.fieldsCard}>
-          {/* TODO: renderizar los campos de tu dominio */}
-          {/* Ejemplo: */}
-          {/* <FieldRow label="Descripción" value={item.description} /> */}
-          {/* <FieldRow label="Precio" value={`${item.price} €`} /> */}
-        </View>
-      )}
+      <View style={styles.fieldsCard}>
+        <FieldRow label="Descripción" value={item.subtitle} />
+        <FieldRow label="Categoría" value={item.category} />
+        <FieldRow label="Precio" value={formatPrice(item.price)} />
+        <FieldRow label="Duración" value={formatDuration(item.durationMinutes)} />
+      </View>
     </ScrollView>
   );
 }
@@ -107,21 +114,27 @@ const styles = StyleSheet.create({
   heroLetter: { fontSize: 36, fontWeight: '700', color: COLORS.accent },
   title: { ...TYPOGRAPHY.h2, textAlign: 'center' },
   idBadge: { ...TYPOGRAPHY.label, textTransform: 'uppercase', letterSpacing: 1 },
-  infoBox: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: SPACING.md,
-  },
-  infoText: { ...TYPOGRAPHY.caption, textAlign: 'center', color: COLORS.textMuted },
   fieldsCard: {
     backgroundColor: COLORS.card,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.border,
     padding: SPACING.md,
-    gap: SPACING.sm,
+    gap: SPACING.md,
   },
+  fieldRow: { gap: SPACING.xs },
+  fieldLabel: {
+    ...TYPOGRAPHY.label,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  fieldValue: { ...TYPOGRAPHY.body },
   errorText: { ...TYPOGRAPHY.h3, color: COLORS.error },
+  retryButton: {
+    backgroundColor: COLORS.accent,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+  },
+  retryButtonText: { ...TYPOGRAPHY.body, color: COLORS.background, fontWeight: '600' },
 });

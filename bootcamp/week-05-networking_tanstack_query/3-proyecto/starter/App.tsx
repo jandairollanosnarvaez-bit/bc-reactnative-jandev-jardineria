@@ -1,4 +1,5 @@
 // App.tsx — Punto de entrada del proyecto semana 05
+// Dominio: Empresa de Jardinería
 // QueryClientProvider + NavigationContainer en la raíz
 
 import React from 'react';
@@ -14,9 +15,9 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 2,  // 2 minutos — ajusta según la volatilidad de tu API
+      staleTime: 1000 * 60 * 2, // 2 minutos
       retry: 2,
-      refetchOnWindowFocus: false,  // En mobile no hay "ventana", desactivamos
+      refetchOnWindowFocus: false, // En mobile no hay "ventana", desactivamos
     },
   },
 });

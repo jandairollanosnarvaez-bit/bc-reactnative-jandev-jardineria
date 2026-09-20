@@ -1,6 +1,6 @@
 // src/screens/CreateScreen.tsx
-// Pantalla modal para crear un nuevo ítem.
-// El aprendiz debe conectar useMutation y manejar el retorno al listado.
+// Pantalla modal para crear un nuevo servicio de jardinería.
+// Usa useMutation (useCreateItem) y regresa al listado en onSuccess.
 
 import React, { useState } from 'react';
 import {
@@ -19,11 +19,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
-
-// TODO: importar el hook de creación
-// import { useCreateItem } from '../hooks/useItems';
+import { useCreateItem } from '../hooks/useItems';
 
 type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
+
+const CATEGORIES = ['Mantenimiento', 'Diseño', 'Riego', 'Cuidado'] as const;
 
 // ============================================================
 // PANTALLA: CreateScreen
@@ -32,33 +32,50 @@ type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 export function CreateScreen(): React.JSX.Element {
   const navigation = useNavigation<CreateNavProp>();
 
-  // Campos del formulario — adapta al dominio asignado
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [name, setName] = useState('');
+  const [subtitle, setSubtitle] = useState('');
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>(
+    CATEGORIES[0],
+  );
+  const [price, setPrice] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
-  // TODO: conectar useMutation para crear el ítem
-  // ─────────────────────────────────────────────
-  // const { mutate: createItem, isPending } = useCreateItem();
-  //
-  // Placeholder en tanto se completa el TODO:
-  const isPending = false;
+  const { mutate: createItem, isPending } = useCreateItem();
 
   function handleSubmit(): void {
-    if (!title.trim()) return;
+    if (!name.trim()) return;
 
-    // TODO: llamar mutate con los datos del formulario
-    // ─────────────────────────────────────────────────
-    // createItem(
-    //   { title, body },
-    //   {
-    //     // onSuccess se ejecuta TRAS invalidateQueries del hook
-    //     onSuccess: () => navigation.goBack(),
-    //   },
-    // );
-    console.log('TODO: implementar createItem({ title, body })');
+    const parsedPrice = Number(price);
+    const parsedDuration = Number(durationMinutes);
+
+    if (price.trim() && Number.isNaN(parsedPrice)) {
+      setFormError('El precio debe ser un número válido');
+      return;
+    }
+    if (durationMinutes.trim() && Number.isNaN(parsedDuration)) {
+      setFormError('La duración debe ser un número válido (minutos)');
+      return;
+    }
+    setFormError(null);
+
+    createItem(
+      {
+        name: name.trim(),
+        subtitle: subtitle.trim() || 'Servicio de jardinería',
+        category,
+        price: price.trim() ? parsedPrice : 0,
+        durationMinutes: durationMinutes.trim() ? parsedDuration : 30,
+      },
+      {
+        // onSuccess se ejecuta TRAS invalidateQueries del hook
+        onSuccess: () => navigation.goBack(),
+        onError: () => setFormError('No se pudo crear el servicio. Intenta de nuevo.'),
+      },
+    );
   }
 
-  const canSubmit = title.trim().length > 0 && !isPending;
+  const canSubmit = name.trim().length > 0 && !isPending;
 
   return (
     <KeyboardAvoidingView
@@ -70,39 +87,79 @@ export function CreateScreen(): React.JSX.Element {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Datos del nuevo ítem</Text>
+        <Text style={styles.sectionLabel}>Datos del nuevo servicio</Text>
 
-        {/* Campo nombre / título */}
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>
-            Nombre{' '}
-            <Text style={styles.required}>*</Text>
+            Nombre <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
             style={styles.input}
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Nombre del ítem…"
+            value={name}
+            onChangeText={setName}
+            placeholder="Ej: Poda de setos"
             placeholderTextColor={COLORS.textMuted}
             returnKeyType="next"
           />
         </View>
 
-        {/* TODO: agregar campos adicionales para tu dominio */}
-        {/* Por ejemplo:                                     */}
-        {/* <View style={styles.field}>                       */}
-        {/*   <Text style={styles.fieldLabel}>Precio</Text>  */}
-        {/*   <TextInput … />                                 */}
-        {/* </View>                                           */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Categoría</Text>
+          <View style={styles.categoryRow}>
+            {CATEGORIES.map((cat) => (
+              <Pressable
+                key={cat}
+                style={[
+                  styles.categoryChip,
+                  category === cat && styles.categoryChipActive,
+                ]}
+                onPress={() => setCategory(cat)}
+              >
+                <Text
+                  style={[
+                    styles.categoryChipText,
+                    category === cat && styles.categoryChipTextActive,
+                  ]}
+                >
+                  {cat}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
 
-        {/* Campo descripción / cuerpo (genérico) */}
+        <View style={styles.row}>
+          <View style={[styles.field, styles.flex1]}>
+            <Text style={styles.fieldLabel}>Precio</Text>
+            <TextInput
+              style={styles.input}
+              value={price}
+              onChangeText={setPrice}
+              placeholder="45000"
+              placeholderTextColor={COLORS.textMuted}
+              keyboardType="numeric"
+            />
+          </View>
+          <View style={[styles.field, styles.flex1]}>
+            <Text style={styles.fieldLabel}>Duración (min)</Text>
+            <TextInput
+              style={styles.input}
+              value={durationMinutes}
+              onChangeText={setDurationMinutes}
+              placeholder="60"
+              placeholderTextColor={COLORS.textMuted}
+              keyboardType="numeric"
+            />
+          </View>
+        </View>
+
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>Descripción</Text>
           <TextInput
             style={[styles.input, styles.multiline]}
-            value={body}
-            onChangeText={setBody}
-            placeholder="Descripción opcional…"
+            value={subtitle}
+            onChangeText={setSubtitle}
+            placeholder="Descripción opcional del servicio…"
             placeholderTextColor={COLORS.textMuted}
             multiline
             numberOfLines={4}
@@ -110,7 +167,8 @@ export function CreateScreen(): React.JSX.Element {
           />
         </View>
 
-        {/* Botón de envío */}
+        {formError && <Text style={styles.formError}>{formError}</Text>}
+
         <Pressable
           style={[styles.button, !canSubmit && styles.buttonDisabled]}
           onPress={handleSubmit}
@@ -119,11 +177,10 @@ export function CreateScreen(): React.JSX.Element {
           {isPending ? (
             <ActivityIndicator size="small" color={COLORS.background} />
           ) : (
-            <Text style={styles.buttonText}>Crear ítem</Text>
+            <Text style={styles.buttonText}>Crear servicio</Text>
           )}
         </Pressable>
 
-        {/* Botón cancelar */}
         <Pressable style={styles.cancel} onPress={() => navigation.goBack()}>
           <Text style={styles.cancelText}>Cancelar</Text>
         </Pressable>
@@ -138,10 +195,12 @@ export function CreateScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
+  flex1: { flex: 1 },
   container: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
   sectionLabel: { ...TYPOGRAPHY.label, textTransform: 'uppercase', letterSpacing: 0.8 },
   field: { gap: SPACING.xs },
+  row: { flexDirection: 'row', gap: SPACING.md },
   fieldLabel: { ...TYPOGRAPHY.body, fontWeight: '600' },
   required: { color: COLORS.error },
   input: {
@@ -151,9 +210,25 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     padding: SPACING.sm,
     ...TYPOGRAPHY.body,
-    color: COLORS.text,
+    color: COLORS.textPrimary,
   },
   multiline: { minHeight: 96, paddingTop: SPACING.sm },
+  categoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
+  categoryChip: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    backgroundColor: COLORS.card,
+  },
+  categoryChipActive: {
+    backgroundColor: COLORS.accent,
+    borderColor: COLORS.accent,
+  },
+  categoryChipText: { ...TYPOGRAPHY.caption, color: COLORS.textSecondary },
+  categoryChipTextActive: { color: COLORS.background, fontWeight: '600' },
+  formError: { ...TYPOGRAPHY.caption, color: COLORS.error },
   button: {
     backgroundColor: COLORS.accent,
     borderRadius: RADIUS.sm,
