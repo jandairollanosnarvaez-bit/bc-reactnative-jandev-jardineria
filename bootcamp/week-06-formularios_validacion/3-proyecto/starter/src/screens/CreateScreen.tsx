@@ -1,6 +1,6 @@
 // src/screens/CreateScreen.tsx
-// Formulario para crear un nuevo ítem.
-// TODO: conectar useForm + zodResolver + useCreateItem mutation.
+// Formulario para crear un nuevo servicio de jardinería.
+// useForm + zodResolver + useCreateItem (useMutation).
 
 import React from 'react';
 import {
@@ -15,18 +15,19 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import { FormField } from '../components/FormField';
-
-// TODO: importar useForm y zodResolver
-// import { useForm } from 'react-hook-form';
-// import { zodResolver } from '@hookform/resolvers/zod';
-// import { itemSchema, type ItemFormData } from '../schemas/itemSchema';
-
-// TODO: importar el hook de mutación
-// import { useCreateItem } from '../hooks/useItems';
+import { CategoryField } from '../components/CategoryField';
+import {
+  gardenServiceSchema,
+  type GardenServiceFormData,
+  type GardenServiceFormInput,
+} from '../schemas/gardenServiceSchema';
+import { useCreateItem } from '../hooks/useItems';
 
 type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 
@@ -37,37 +38,37 @@ type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 export function CreateScreen(): React.JSX.Element {
   const navigation = useNavigation<CreateNavProp>();
 
-  // TODO: inicializar useForm con zodResolver
-  // ─────────────────────────────────────────────
-  // const {
-  //   control,
-  //   handleSubmit,
-  //   formState: { errors, isSubmitting },
-  // } = useForm<ItemFormData>({
-  //   resolver: zodResolver(itemSchema),
-  //   defaultValues: { title: '', body: '' },
-  // });
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<GardenServiceFormInput, unknown, GardenServiceFormData>({
+    resolver: zodResolver(gardenServiceSchema),
+    defaultValues: {
+      name: '',
+      category: 'Mantenimiento',
+      price: 0,
+      durationMinutes: 30,
+      subtitle: '',
+    },
+  });
 
-  // TODO: inicializar la mutation
-  // const { mutate: createItem } = useCreateItem();
+  const { mutate: createItem } = useCreateItem();
 
-  // Placeholder hasta que implementes el TODO
-  const isSubmitting = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const errors: any = {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const control: any = undefined;
-
-  // TODO: implementar la función onSubmit
-  // ─────────────────────────────────────────────
-  // function onSubmit(data: ItemFormData): void {
-  //   createItem(
-  //     { title: data.title, body: data.body ?? '', userId: 1 },
-  //     {
-  //       onSuccess: () => navigation.goBack(),
-  //     },
-  //   );
-  // }
+  function onSubmit(data: GardenServiceFormData): void {
+    createItem(
+      {
+        name: data.name,
+        category: data.category,
+        price: data.price,
+        durationMinutes: data.durationMinutes,
+        subtitle: data.subtitle ?? '',
+      },
+      {
+        onSuccess: () => navigation.goBack(),
+      },
+    );
+  }
 
   const canSubmit = !isSubmitting;
 
@@ -82,51 +83,68 @@ export function CreateScreen(): React.JSX.Element {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.hint}>
-          Adapta los campos de este formulario a tu dominio asignado.
+          Completa los datos del nuevo servicio de jardinería.
         </Text>
 
-        {/* TODO: reemplaza los FormField con los campos de tu dominio */}
-
         <FormField
           control={control}
-          name="title"
+          name="name"
           label="Nombre *"
-          placeholder="Nombre del ítem…"
+          placeholder="Ej: Poda de setos"
           returnKeyType="next"
-          errorMessage={errors.title?.message}
+          errorMessage={errors.name?.message}
         />
 
+        <CategoryField
+          control={control}
+          name="category"
+          label="Categoría *"
+          errorMessage={errors.category?.message}
+        />
+
+        <View style={styles.row}>
+          <View style={styles.flex1}>
+            <FormField
+              control={control}
+              name="price"
+              label="Precio *"
+              placeholder="45000"
+              keyboardType="numeric"
+              errorMessage={errors.price?.message}
+            />
+          </View>
+          <View style={styles.flex1}>
+            <FormField
+              control={control}
+              name="durationMinutes"
+              label="Duración (min) *"
+              placeholder="60"
+              keyboardType="numeric"
+              errorMessage={errors.durationMinutes?.message}
+            />
+          </View>
+        </View>
+
         <FormField
           control={control}
-          name="body"
+          name="subtitle"
           label="Descripción"
           placeholder="Descripción opcional…"
           multiline
           numberOfLines={4}
           textAlignVertical="top"
-          errorMessage={errors.body?.message}
+          errorMessage={errors.subtitle?.message}
         />
-
-        {/* TODO: agrega campos adicionales de tu dominio aquí */}
-        {/* Ejemplo para Farmacia:
-        <FormField
-          control={control}
-          name="price"
-          label="Precio *"
-          placeholder="0.00"
-          keyboardType="numeric"
-          errorMessage={errors.price?.message}
-        /> */}
 
         <View style={styles.actions}>
           <Pressable
             style={[styles.button, !canSubmit && styles.buttonDisabled]}
-            // onPress={handleSubmit(onSubmit)}   ← descomentar al implementar
+            onPress={handleSubmit(onSubmit)}
             disabled={!canSubmit}
           >
             {isSubmitting
               ? <ActivityIndicator size="small" color={COLORS.background} />
-              : <Text style={styles.buttonText}>Crear ítem</Text>
+              : <Text style={styles.buttonText}>Crear servicio</Text>
             }
           </Pressable>
 
@@ -146,6 +164,8 @@ export function CreateScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
+  flex1: { flex: 1 },
+  row: { flexDirection: 'row', gap: SPACING.md },
   container: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
   hint: { ...TYPOGRAPHY.caption, fontStyle: 'italic' },

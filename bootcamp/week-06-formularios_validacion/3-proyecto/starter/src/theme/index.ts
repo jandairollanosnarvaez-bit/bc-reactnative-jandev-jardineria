@@ -1,4 +1,5 @@
 // src/theme/index.ts — Paleta, tipografía y espaciado compartidos
+// Misma paleta del starter original de esta semana.
 
 import { StyleSheet } from 'react-native';
 

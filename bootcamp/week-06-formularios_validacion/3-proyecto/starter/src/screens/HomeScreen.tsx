@@ -1,6 +1,5 @@
 // src/screens/HomeScreen.tsx
-// Lista de ítems con pull-to-refresh y acceso a Create / Edit.
-// Esta pantalla ya está funcional — no requiere TODOs.
+// Lista de servicios de jardinería con pull-to-refresh y acceso a Create / Edit.
 
 import React from 'react';
 import {
@@ -16,10 +15,14 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import { useItems } from '../hooks/useItems';
-import type { Item } from '../types';
+import type { GardenService } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 
 type HomeNavProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
+
+function formatPrice(price: number): string {
+  return `$${price.toLocaleString('es-CO')}`;
+}
 
 // ──────────────────────────────────────────────
 // PANTALLA
@@ -40,7 +43,7 @@ export function HomeScreen(): React.JSX.Element {
   if (isError) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>No se pudo cargar la lista</Text>
+        <Text style={styles.errorText}>No se pudo cargar el catálogo</Text>
         <Pressable style={styles.retryBtn} onPress={() => void refetch()}>
           <Text style={styles.retryText}>Reintentar</Text>
         </Pressable>
@@ -56,17 +59,17 @@ export function HomeScreen(): React.JSX.Element {
       keyExtractor={(item) => String(item.id)}
       refreshing={isFetching && !isLoading}
       onRefresh={refetch}
-      ListEmptyComponent={<Text style={styles.empty}>No hay ítems aún</Text>}
+      ListEmptyComponent={<Text style={styles.empty}>No hay servicios aún</Text>}
       ListHeaderComponent={
         data?.length
-          ? <Text style={styles.count}>{data.length} ítems</Text>
+          ? <Text style={styles.count}>{data.length} servicios</Text>
           : null
       }
       renderItem={({ item }) => (
         <ItemRow
           item={item}
           onPress={() =>
-            navigation.navigate('Edit', { id: item.id, name: item.title })
+            navigation.navigate('Edit', { id: item.id, name: item.name })
           }
         />
       )}
@@ -75,21 +78,23 @@ export function HomeScreen(): React.JSX.Element {
 }
 
 // ──────────────────────────────────────────────
-// SUB-COMPONENTE: fila de ítem
+// SUB-COMPONENTE: fila de servicio
 // ──────────────────────────────────────────────
 
-interface ItemRowProps { item: Item; onPress: () => void }
+interface ItemRowProps { item: GardenService; onPress: () => void }
 
 function ItemRow({ item, onPress }: ItemRowProps): React.JSX.Element {
   return (
     <Pressable style={styles.row} onPress={onPress}>
       <View style={styles.rowLeft}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarLetter}>{item.title.charAt(0).toUpperCase()}</Text>
+          <Text style={styles.avatarLetter}>{item.name.charAt(0).toUpperCase()}</Text>
         </View>
         <View style={styles.rowText}>
-          <Text style={styles.rowTitle} numberOfLines={1}>{item.title}</Text>
-          <Text style={styles.rowSub} numberOfLines={1}>{item.body}</Text>
+          <Text style={styles.rowTitle} numberOfLines={1}>{item.name}</Text>
+          <Text style={styles.rowSub} numberOfLines={1}>
+            {item.category} · {formatPrice(item.price)}
+          </Text>
         </View>
       </View>
       <Text style={styles.chevron}>›</Text>

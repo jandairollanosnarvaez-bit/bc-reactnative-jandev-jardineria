@@ -24,12 +24,12 @@ export function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name="Home"
         component={HomeScreen}
-        options={{ title: 'Ítems', headerRight: () => <AddButton /> }}
+        options={{ title: 'Servicios de Jardinería', headerRight: () => <AddButton /> }}
       />
       <Stack.Screen
         name="Create"
         component={CreateScreen}
-        options={{ title: 'Nuevo ítem', presentation: 'modal' }}
+        options={{ title: 'Nuevo servicio', presentation: 'modal' }}
       />
       <Stack.Screen
         name="Edit"

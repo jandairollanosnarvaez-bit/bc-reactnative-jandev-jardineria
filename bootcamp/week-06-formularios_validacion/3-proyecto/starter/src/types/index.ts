@@ -1,23 +1,18 @@
 // src/types/index.ts
-// Tipos de datos del dominio — adapta los campos a tu dominio asignado
+// Dominio: Empresa de Jardinería
+// Entidad: GardenService — misma entidad usada en las semanas 01, 02, 04, 05 y 06.
 
-export interface Item {
+export interface GardenService {
   id: number;
-  title: string;   // TODO: renombrar al concepto de tu dominio (ej. name, productName)
-  body: string;    // TODO: renombrar (ej. description, notes)
-  userId: number;
+  name: string; // ej: "Poda de árboles"
+  subtitle: string; // descripción corta del servicio
+  category: string; // "Mantenimiento" | "Diseño" | "Riego" | "Cuidado"
+  price: number; // precio en pesos
+  durationMinutes: number; // duración estimada del servicio
 }
 
-// Payload para crear un ítem nuevo (sin id — lo asigna el servidor)
-export interface CreateItemPayload {
-  title: string;
-  body: string;
-  userId: number;
-}
+// Payload para crear un servicio nuevo (sin id — lo asigna el servidor)
+export type CreateGardenServicePayload = Omit<GardenService, 'id'>;
 
 // Payload para actualizar (id requerido + campos editables)
-export interface UpdateItemPayload {
-  id: number;
-  title: string;
-  body: string;
-}
+export type UpdateGardenServicePayload = GardenService;

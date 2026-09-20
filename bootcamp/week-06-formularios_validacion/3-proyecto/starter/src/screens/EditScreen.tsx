@@ -1,7 +1,8 @@
 // src/screens/EditScreen.tsx
-// Formulario para editar un ítem existente.
-// Carga los datos actuales del servidor y rellena el formulario con defaultValues.
-// TODO: conectar useItemById + reset en useEffect + useUpdateItem mutation.
+// Formulario para editar un servicio de jardinería existente.
+// Carga los datos actuales del servidor con useItemById y rellena el
+// formulario con reset() dentro de un useEffect — el patrón clave de
+// esta semana para formularios de edición.
 
 import React, { useEffect } from 'react';
 import {
@@ -17,18 +18,19 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import { FormField } from '../components/FormField';
-
-// TODO: importar useForm y zodResolver
-// import { useForm } from 'react-hook-form';
-// import { zodResolver } from '@hookform/resolvers/zod';
-// import { itemSchema, type ItemFormData } from '../schemas/itemSchema';
-
-// TODO: importar los hooks de datos
-// import { useItemById, useUpdateItem } from '../hooks/useItems';
+import { CategoryField } from '../components/CategoryField';
+import {
+  gardenServiceSchema,
+  type GardenServiceFormData,
+  type GardenServiceFormInput,
+} from '../schemas/gardenServiceSchema';
+import { useItemById, useUpdateItem } from '../hooks/useItems';
 
 type EditNavProp = NativeStackNavigationProp<RootStackParamList, 'Edit'>;
 type EditRouteProp = RouteProp<RootStackParamList, 'Edit'>;
@@ -42,68 +44,56 @@ export function EditScreen(): React.JSX.Element {
   const route = useRoute<EditRouteProp>();
   const { id } = route.params;
 
-  // TODO: obtener el ítem actual del servidor
-  // ─────────────────────────────────────────────
-  // const { data: item, isLoading } = useItemById(id);
+  // Obtener el servicio actual del servidor
+  const { data: item, isLoading } = useItemById(id);
 
-  // Placeholder hasta que implementes el TODO
-  const isLoading = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const item: any = undefined;
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<GardenServiceFormInput, unknown, GardenServiceFormData>({
+    resolver: zodResolver(gardenServiceSchema),
+    defaultValues: {
+      name: '',
+      category: 'Mantenimiento',
+      price: 0,
+      durationMinutes: 30,
+      subtitle: '',
+    },
+  });
 
-  // TODO: inicializar useForm con zodResolver
-  // ─────────────────────────────────────────────
-  // const {
-  //   control,
-  //   handleSubmit,
-  //   reset,
-  //   formState: { errors, isSubmitting, isDirty },
-  // } = useForm<ItemFormData>({
-  //   resolver: zodResolver(itemSchema),
-  //   defaultValues: { title: '', body: '' },
-  // });
-
-  // Placeholders
-  const isSubmitting = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const errors: any = {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const control: any = undefined;
-  const isDirty = true;
-
-  // TODO: cuando el ítem se carga del servidor, rellenar el formulario.
-  // ─────────────────────────────────────────────
+  // Cuando el servicio se carga del servidor, rellenar el formulario.
   // Patrón clave de esta semana: reset() + useEffect
-  //
-  // useEffect(() => {
-  //   if (item) {
-  //     reset({
-  //       title: item.title,
-  //       body: item.body ?? '',
-  //       // TODO: agrega los campos de tu dominio aquí
-  //     });
-  //   }
-  // }, [item, reset]);
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    // Remove this useEffect once you implement the real one above.
-  }, [item]);
+    if (item) {
+      reset({
+        name: item.name,
+        category: item.category as GardenServiceFormData['category'],
+        price: item.price,
+        durationMinutes: item.durationMinutes,
+        subtitle: item.subtitle ?? '',
+      });
+    }
+  }, [item, reset]);
 
-  // TODO: inicializar la mutation de actualización
-  // const { mutate: updateItem, isPending } = useUpdateItem();
-  const isPending = false;
+  const { mutate: updateItem, isPending } = useUpdateItem();
 
-  // TODO: implementar la función onSubmit
-  // ─────────────────────────────────────────────
-  // function onSubmit(data: ItemFormData): void {
-  //   updateItem(
-  //     { id, title: data.title, body: data.body ?? '', userId: 1 },
-  //     {
-  //       onSuccess: () => navigation.goBack(),
-  //     },
-  //   );
-  // }
+  function onSubmit(data: GardenServiceFormData): void {
+    updateItem(
+      {
+        id: Number(id),
+        name: data.name,
+        category: data.category,
+        price: data.price,
+        durationMinutes: data.durationMinutes,
+        subtitle: data.subtitle ?? '',
+      },
+      {
+        onSuccess: () => navigation.goBack(),
+      },
+    );
+  }
 
   const canSubmit = !isSubmitting && !isPending && isDirty;
 
@@ -127,38 +117,64 @@ export function EditScreen(): React.JSX.Element {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.hint}>
-          Los campos se rellenan automáticamente con los datos actuales del ítem.
-          Modifica lo que necesites y guarda.
+          Los campos se rellenan automáticamente con los datos actuales del
+          servicio. Modifica lo que necesites y guarda.
         </Text>
 
-        {/* TODO: usa los mismos FormField que en CreateScreen */}
-
         <FormField
           control={control}
-          name="title"
+          name="name"
           label="Nombre *"
-          placeholder="Nombre del ítem…"
+          placeholder="Ej: Poda de setos"
           returnKeyType="next"
-          errorMessage={errors.title?.message}
+          errorMessage={errors.name?.message}
         />
 
+        <CategoryField
+          control={control}
+          name="category"
+          label="Categoría *"
+          errorMessage={errors.category?.message}
+        />
+
+        <View style={styles.row}>
+          <View style={styles.flex1}>
+            <FormField
+              control={control}
+              name="price"
+              label="Precio *"
+              placeholder="45000"
+              keyboardType="numeric"
+              errorMessage={errors.price?.message}
+            />
+          </View>
+          <View style={styles.flex1}>
+            <FormField
+              control={control}
+              name="durationMinutes"
+              label="Duración (min) *"
+              placeholder="60"
+              keyboardType="numeric"
+              errorMessage={errors.durationMinutes?.message}
+            />
+          </View>
+        </View>
+
         <FormField
           control={control}
-          name="body"
+          name="subtitle"
           label="Descripción"
           placeholder="Descripción opcional…"
           multiline
           numberOfLines={4}
           textAlignVertical="top"
-          errorMessage={errors.body?.message}
+          errorMessage={errors.subtitle?.message}
         />
-
-        {/* TODO: agrega los campos adicionales de tu dominio */}
 
         <View style={styles.actions}>
           <Pressable
             style={[styles.button, !canSubmit && styles.buttonDisabled]}
-            // onPress={handleSubmit(onSubmit)}   ← descomentar al implementar
+            onPress={handleSubmit(onSubmit)}
             disabled={!canSubmit}
           >
             {isSubmitting || isPending
@@ -183,6 +199,8 @@ export function EditScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
+  flex1: { flex: 1 },
+  row: { flexDirection: 'row', gap: SPACING.md },
   container: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background },

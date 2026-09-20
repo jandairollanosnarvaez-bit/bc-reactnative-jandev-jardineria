@@ -1,32 +1,41 @@
 // src/hooks/useItems.ts
-// Custom hooks para CRUD de ítems usando TanStack Query + Axios
+// Custom hooks para CRUD de servicios de jardinería usando
+// TanStack Query + Axios.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient } from '../services/api';
-import type { CreateItemPayload, Item, UpdateItemPayload } from '../types';
+import { apiClient, mapPostToGardenService } from '../services/api';
+import type {
+  CreateGardenServicePayload,
+  GardenService,
+  UpdateGardenServicePayload,
+} from '../types';
 
-export const ITEMS_QUERY_KEY = ['items'] as const;
+export const ITEMS_QUERY_KEY = ['garden-services'] as const;
 
 // ─────────────────────────────────────────
-// READ — lista de ítems
+// READ — lista de servicios
 // ─────────────────────────────────────────
 
 export function useItems() {
-  return useQuery<Item[]>({
+  return useQuery<GardenService[]>({
     queryKey: ITEMS_QUERY_KEY,
-    queryFn: () => apiClient.get<Item[]>('/posts?_limit=15').then(r => r.data),
+    queryFn: () =>
+      apiClient
+        .get('/posts?_limit=15')
+        .then((r) => r.data.map(mapPostToGardenService)),
   });
 }
 
 // ─────────────────────────────────────────
-// READ — ítem individual (para formulario Edit)
+// READ — servicio individual (para el formulario Edit)
 // ─────────────────────────────────────────
 
 export function useItemById(id: number | string) {
-  return useQuery<Item>({
+  return useQuery<GardenService>({
     queryKey: [...ITEMS_QUERY_KEY, id],
-    queryFn: () => apiClient.get<Item>(`/posts/${id}`).then(r => r.data),
+    queryFn: () =>
+      apiClient.get(`/posts/${id}`).then((r) => mapPostToGardenService(r.data)),
     enabled: !!id,
   });
 }
@@ -34,14 +43,16 @@ export function useItemById(id: number | string) {
 // ─────────────────────────────────────────
 // CREATE
 // ─────────────────────────────────────────
+// JSONPlaceholder acepta cualquier body en el POST y lo devuelve tal
+// cual con un id nuevo, así que enviamos directamente la forma de
+// GardenService (sin pasar por el mapper de /posts).
 
 export function useCreateItem() {
   const queryClient = useQueryClient();
-  return useMutation<Item, Error, CreateItemPayload>({
+  return useMutation<GardenService, Error, CreateGardenServicePayload>({
     mutationFn: (payload) =>
-      apiClient.post<Item>('/posts', payload).then(r => r.data),
+      apiClient.post('/posts', payload).then((r) => ({ ...payload, id: r.data.id as number })),
     onSuccess: () => {
-      // Invalidar la lista para que se refresque automáticamente
       queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY });
     },
   });
@@ -53,11 +64,10 @@ export function useCreateItem() {
 
 export function useUpdateItem() {
   const queryClient = useQueryClient();
-  return useMutation<Item, Error, UpdateItemPayload>({
+  return useMutation<GardenService, Error, UpdateGardenServicePayload>({
     mutationFn: (payload) =>
-      apiClient.put<Item>(`/posts/${payload.id}`, payload).then(r => r.data),
+      apiClient.put(`/posts/${payload.id}`, payload).then(() => payload),
     onSuccess: (_, variables) => {
-      // Invalidar lista e ítem individual
       queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: [...ITEMS_QUERY_KEY, variables.id] });
     },

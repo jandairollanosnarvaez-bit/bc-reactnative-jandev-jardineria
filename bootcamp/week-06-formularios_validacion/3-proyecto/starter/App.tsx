@@ -1,4 +1,5 @@
 // App.tsx — Entry point
+// Dominio: Empresa de Jardinería
 // QueryClientProvider (TanStack Query) + NavigationContainer + SafeAreaProvider
 
 import React from 'react';
