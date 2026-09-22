@@ -1,7 +1,7 @@
 {
   "name": "week-07-persistencia-local",
   "version": "1.0.0",
-  "main": "App.tsx",
+  "main": "expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
@@ -15,8 +15,6 @@
     "react-native": "0.86.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo-secure-store": "57.0.0",
-    "react-native-mmkv": "4.3.2",
-    "react-native-nitro-modules": "0.36.1",
     "@tanstack/react-query": "5.101.2",
     "axios": "1.18.1",
     "react-hook-form": "7.81.0",

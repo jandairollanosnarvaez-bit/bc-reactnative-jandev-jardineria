@@ -35,14 +35,22 @@ export function CreateScreen(): React.JSX.Element {
     formState: { errors, isSubmitting },
   } = useForm<ItemFormData>({
     resolver: zodResolver(itemSchema),
-    defaultValues: { title: '', body: '' },
+    defaultValues: { title: '', body: '', service: '', worker: '' },
   });
 
   const { mutate: createItem, isPending } = useCreateItem();
 
   function onSubmit(data: ItemFormData): void {
     createItem(
-      { title: data.title, body: data.body ?? '', userId: 1 },
+      {
+        title: data.title,
+        body: data.body ?? '',
+        userId: 1,
+        clientName: data.title,
+        service: data.service,
+        worker: data.worker,
+        status: 'pendiente',
+      },
       { onSuccess: () => navigation.goBack() },
     );
   }
@@ -60,14 +68,14 @@ export function CreateScreen(): React.JSX.Element {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.hint}>
-          Adapta los campos a tu dominio asignado.
+          Registra una solicitud de mantenimiento para un cliente.
         </Text>
 
         <FormField
           control={control}
           name="title"
-          label="Nombre *"
-          placeholder="Nombre del ítem…"
+          label="Cliente *"
+          placeholder="Nombre del cliente…"
           returnKeyType="next"
           errorMessage={errors.title?.message}
         />
@@ -76,14 +84,15 @@ export function CreateScreen(): React.JSX.Element {
           control={control}
           name="body"
           label="Descripción"
-          placeholder="Descripción opcional…"
+          placeholder="Notas del servicio…"
           multiline
           numberOfLines={4}
           textAlignVertical="top"
           errorMessage={errors.body?.message}
         />
 
-        {/* TODO: agrega campos adicionales de tu dominio */}
+        <FormField control={control} name="service" label="Servicio *" placeholder="Ej. Poda de árboles" errorMessage={errors.service?.message} />
+        <FormField control={control} name="worker" label="Trabajador asignado *" placeholder="Ej. Ana García" errorMessage={errors.worker?.message} />
 
         <View style={styles.actions}>
           <Pressable
@@ -93,7 +102,7 @@ export function CreateScreen(): React.JSX.Element {
           >
             {isSubmitting || isPending
               ? <ActivityIndicator size="small" color={COLORS.background} />
-              : <Text style={styles.buttonText}>Crear ítem</Text>
+              : <Text style={styles.buttonText}>Crear solicitud</Text>
             }
           </Pressable>
 

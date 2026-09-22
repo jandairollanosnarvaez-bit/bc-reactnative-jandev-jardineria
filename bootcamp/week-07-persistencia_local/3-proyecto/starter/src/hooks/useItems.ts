@@ -1,6 +1,6 @@
 // src/hooks/useItems.ts
 // TanStack Query hooks con caché AsyncStorage para soporte offline.
-// TODO: implementar el fallback de AsyncStorage en useItems().
+// Incluye caché local y fallback offline.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,31 +12,28 @@ const ITEMS_QUERY_KEY = ['items'] as const;
 
 // ─── AsyncStorage key para caché offline ─────────────────────────────────────
 const CACHE_KEY = '@items_cache';
+const LOCAL_ITEMS_KEY = '@local_items';
 
 // ─── useItems — lista con caché offline ───────────────────────────────────────
 export function useItems() {
   return useQuery<ItemsWithSource>({
     queryKey: ITEMS_QUERY_KEY,
     queryFn: async (): Promise<ItemsWithSource> => {
-      // TODO: implementar caché AsyncStorage
-      // ─────────────────────────────────────
-      // try {
-      //   const data = await fetchItems();
-      //   // Guardar en caché cuando hay red exitosa
-      //   await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      //   return { items: data, source: 'network' };
-      // } catch {
-      //   // Sin red: intentar caché
-      //   const cached = await AsyncStorage.getItem(CACHE_KEY);
-      //   if (cached) {
-      //     return { items: JSON.parse(cached) as Item[], source: 'cache' };
-      //   }
-      //   throw new Error('Sin red y sin caché disponible');
-      // }
-
-      // Placeholder hasta implementar el TODO:
-      const data = await fetchItems();
-      return { items: data, source: 'network' };
+      try {
+        const data = await fetchItems();
+        const localItemsJson = await AsyncStorage.getItem(LOCAL_ITEMS_KEY);
+        const localItems = localItemsJson ? JSON.parse(localItemsJson) as Item[] : [];
+        const networkIds = new Set(data.map((item) => String(item.id)));
+        const items = [...localItems.filter((item) => !networkIds.has(String(item.id))), ...data];
+        await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(items));
+        return { items, source: 'network' };
+      } catch {
+        const cached = await AsyncStorage.getItem(CACHE_KEY);
+        if (cached) {
+          return { items: JSON.parse(cached) as Item[], source: 'cache' };
+        }
+        throw new Error('Sin red y sin caché disponible');
+      }
     },
     staleTime: 1000 * 60 * 5,
   });
@@ -56,8 +53,23 @@ export function useCreateItem() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Omit<Item, 'id'>) => createItem(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ITEMS_QUERY_KEY });
+    onSuccess: async (createdItem, variables) => {
+      const current = queryClient.getQueryData<ItemsWithSource>(ITEMS_QUERY_KEY);
+      const item: Item = {
+        ...variables,
+        ...createdItem,
+        id: Date.now(),
+      };
+      const nextItems = [item, ...(current?.items ?? [])];
+      const nextData: ItemsWithSource = {
+        items: nextItems,
+        source: current?.source ?? 'network',
+      };
+      queryClient.setQueryData(ITEMS_QUERY_KEY, nextData);
+      await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(nextItems));
+      const localItemsJson = await AsyncStorage.getItem(LOCAL_ITEMS_KEY);
+      const localItems = localItemsJson ? JSON.parse(localItemsJson) as Item[] : [];
+      await AsyncStorage.setItem(LOCAL_ITEMS_KEY, JSON.stringify([item, ...localItems]));
     },
   });
 }

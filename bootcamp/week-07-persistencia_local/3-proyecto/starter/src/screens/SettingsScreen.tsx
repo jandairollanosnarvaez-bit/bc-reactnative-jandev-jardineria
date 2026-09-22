@@ -1,12 +1,12 @@
 // src/screens/SettingsScreen.tsx
-// Pantalla de ajustes con preferencias persistidas en MMKV
+// Pantalla de ajustes con preferencias persistidas localmente
 // y un dato sensible persistido con Expo SecureStore.
 //
 // Esta es la pantalla CLAVE de la semana 07.
-// El estudiante debe implementar los TODOs para hacer funcionar
-// la persistencia real en lugar de los valores hardcodeados.
+// Las preferencias y el dato sensible usan persistencia real.
 
 import React, { useState } from 'react';
+import * as SecureStore from 'expo-secure-store';
 import {
   Alert,
   Platform,
@@ -18,9 +18,6 @@ import {
   View,
 } from 'react-native';
 
-// TODO semana 07: importar SecureStore
-// import * as SecureStore from 'expo-secure-store';
-
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import { usePreferences } from '../hooks/usePreferences';
 
@@ -28,8 +25,8 @@ import { usePreferences } from '../hooks/usePreferences';
 // Clave para el dato sensible de ejemplo (SecureStore)
 // Adaptar a tu dominio: 'USER_PIN', 'API_KEY', 'ACCESS_CODE'…
 // ============================================================
-const SENSITIVE_KEY = 'demo_sensitive_value';
-const MOCK_SENSITIVE = 'SuPeRsEcReT-2025';
+const SENSITIVE_KEY = 'gardening_access_code';
+const MOCK_SENSITIVE = 'JARDIN-2025';
 
 export function SettingsScreen(): React.JSX.Element {
   const {
@@ -49,66 +46,44 @@ export function SettingsScreen(): React.JSX.Element {
   // Función para guardar el dato sensible con SecureStore
   // ============================================================
   async function handleSaveSensitive(): Promise<void> {
-    // TODO: reemplaza el alert con SecureStore.setItemAsync
-    //
-    // await SecureStore.setItemAsync(SENSITIVE_KEY, MOCK_SENSITIVE);
-
-    Alert.alert(
-      '⚠️ Pendiente',
-      'Implementa SecureStore.setItemAsync para guardar el dato sensible.',
-    );
-
-    // Una vez implementado, descomenta:
-    // setIsSaved(true);
+    await SecureStore.setItemAsync(SENSITIVE_KEY, MOCK_SENSITIVE);
+    setIsSaved(true);
+    setMaskedValue(null);
+    Alert.alert('Guardado', 'El código de acceso quedó protegido en SecureStore.');
   }
 
   // ============================================================
   // Función para leer el dato sensible desde SecureStore
   // ============================================================
   async function handleReadSensitive(): Promise<void> {
-    // TODO: reemplaza con SecureStore.getItemAsync
-    //
-    // const value = await SecureStore.getItemAsync(SENSITIVE_KEY);
-    // if (value) {
-    //   // Mostrar solo primeros/últimos caracteres (nunca el valor completo en UI)
-    //   const masked = value.slice(0, 3) + '•••' + value.slice(-3);
-    //   setMaskedValue(masked);
-    // } else {
-    //   Alert.alert('No encontrado', 'No hay dato sensible guardado aún.');
-    // }
-
-    Alert.alert(
-      '⚠️ Pendiente',
-      'Implementa SecureStore.getItemAsync para leer el dato sensible.',
-    );
+    const value = await SecureStore.getItemAsync(SENSITIVE_KEY);
+    if (!value) {
+      Alert.alert('No encontrado', 'No hay código de acceso guardado aún.');
+      return;
+    }
+    setIsSaved(true);
+    setMaskedValue(`${value.slice(0, 3)}•••${value.slice(-3)}`);
   }
 
   // ============================================================
   // Función para eliminar el dato sensible de SecureStore
   // ============================================================
   async function handleDeleteSensitive(): Promise<void> {
-    // TODO: reemplaza con SecureStore.deleteItemAsync
-    //
-    // await SecureStore.deleteItemAsync(SENSITIVE_KEY);
-    // setIsSaved(false);
-    // setMaskedValue(null);
-    // Alert.alert('Eliminado', 'El dato sensible fue removido de SecureStore.');
-
-    Alert.alert(
-      '⚠️ Pendiente',
-      'Implementa SecureStore.deleteItemAsync para eliminar el dato sensible.',
-    );
+    await SecureStore.deleteItemAsync(SENSITIVE_KEY);
+    setIsSaved(false);
+    setMaskedValue(null);
+    Alert.alert('Eliminado', 'El código de acceso fue removido de SecureStore.');
   }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
       {/* ──────────────────────────────────────────────────────
-          SECCIÓN MMKV — Preferencias de la app
+          PREFERENCIAS DE LA APP
       ────────────────────────────────────────────────────── */}
       <Text style={styles.sectionTitle}>Preferencias de la app</Text>
       <Text style={styles.sectionHint}>
-        Estos valores se persisten con MMKV. Cambian en tiempo real sin
+        Estos valores se persisten con AsyncStorage. Cambian en tiempo real sin
         necesidad de pulsar "Guardar".
       </Text>
 
@@ -121,9 +96,6 @@ export function SettingsScreen(): React.JSX.Element {
           </Text>
         </View>
 
-        {/* TODO: este Switch ya cambia compactMode en el store.
-             Para que persista en MMKV, implementa useMMKVBoolean
-             dentro de usePreferences. */}
         <Switch
           value={compactMode}
           onValueChange={(v) => setCompactMode(v)}
@@ -157,8 +129,6 @@ export function SettingsScreen(): React.JSX.Element {
           ))}
         </View>
         <Text style={styles.rowDesc}>
-          {/* TODO: implementa useMMKVString en usePreferences para
-              que este valor persista entre sesiones. */}
           Valor actual: <Text style={styles.mono}>{sortOrder}</Text>
         </Text>
       </View>
@@ -188,8 +158,6 @@ export function SettingsScreen(): React.JSX.Element {
           ))}
         </View>
         <Text style={styles.rowDesc}>
-          {/* TODO: implementa useMMKVNumber en usePreferences para
-              que este valor también persista. */}
           Valor actual: <Text style={styles.mono}>{itemsPerPage}</Text>
         </Text>
       </View>
@@ -206,7 +174,7 @@ export function SettingsScreen(): React.JSX.Element {
       </Text>
 
       <Text style={styles.rowDesc}>
-        Dato de ejemplo: <Text style={styles.mono}>{SENSITIVE_KEY}</Text>
+        Código de acceso del equipo: <Text style={styles.mono}>{isSaved ? 'guardado' : 'no guardado'}</Text>
       </Text>
 
       {maskedValue && (
@@ -232,7 +200,7 @@ export function SettingsScreen(): React.JSX.Element {
           style={[styles.btnSecure, styles.btnDanger]}
           onPress={handleDeleteSensitive}
         >
-          <Text style={[styles.btnSecureText, { color: COLORS.error }]}>
+          <Text style={[styles.btnSecureText, { color: COLORS.danger }]}>
             🗑️ Eliminar
           </Text>
         </Pressable>
@@ -243,7 +211,7 @@ export function SettingsScreen(): React.JSX.Element {
         <Text style={styles.infoText}>
           💡 <Text style={{ fontWeight: '700' }}>Tip:</Text> En una app real
           guardarías en SecureStore el token JWT, el PIN del usuario o la
-          clave de cifrado local — nunca en AsyncStorage ni MMKV sin cifrar.
+          clave de cifrado local — nunca en AsyncStorage sin cifrar.
         </Text>
       </View>
     </ScrollView>
@@ -312,7 +280,7 @@ const styles = StyleSheet.create({
   btnDanger: {
     backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.error,
+    borderColor: COLORS.danger,
   },
   btnSecureText: { ...TYPOGRAPHY.caption, fontWeight: '700', color: COLORS.background },
 

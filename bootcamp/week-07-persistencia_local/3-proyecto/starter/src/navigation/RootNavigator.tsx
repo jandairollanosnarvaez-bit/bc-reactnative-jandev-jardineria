@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeScreen } from '../screens/HomeScreen';
 import { CreateScreen } from '../screens/CreateScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { ItemDetailsScreen } from '../screens/ItemDetailsScreen';
 import type { RootStackParamList } from './types';
 import { COLORS } from '../theme';
 
@@ -52,6 +53,11 @@ export function RootNavigator(): React.JSX.Element {
         name="Settings"
         component={SettingsScreen}
         options={{ title: 'Ajustes' }}
+      />
+      <Stack.Screen
+        name="ItemDetails"
+        component={ItemDetailsScreen}
+        options={{ title: 'Detalle de solicitud' }}
       />
     </Stack.Navigator>
   );

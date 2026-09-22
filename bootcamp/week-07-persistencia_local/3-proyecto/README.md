@@ -4,7 +4,7 @@
 
 Agregar una **capa de persistencia completa** a la app de tu dominio asignado:
 
-1. **MMKV** — preferencias del usuario (orden de lista, modo compacto, items por página)
+1. **AsyncStorage** — preferencias del usuario (orden de lista, modo compacto, items por página), compatible con Expo Go
 2. **AsyncStorage** — caché offline de la lista de ítems (mostrar datos sin red)
 3. **Expo SecureStore** — almacenar un dato sensible del dominio (token de sesión simulado o código de acceso)
 
@@ -24,8 +24,7 @@ starter/
 ├── package.json                 # Dependencias
 ├── tsconfig.json
 └── src/
-    ├── storage/
-    │   └── mmkv.ts              # ✅ Instancia MMKV global — YA IMPLEMENTADO
+    ├── storage/                 # Persistencia local
     ├── types/
     │   └── index.ts             # Tipos del dominio
     ├── theme/
@@ -37,15 +36,15 @@ starter/
     ├── components/
     │   └── FormField.tsx        # Componente reutilizable (de semana 06)
     ├── hooks/
-    │   ├── useItems.ts          # TanStack Query + caché AsyncStorage — TODO
-    │   └── usePreferences.ts   # MMKV hooks — TODO
+    │   ├── useItems.ts          # TanStack Query + caché AsyncStorage
+    │   └── usePreferences.ts   # Preferencias AsyncStorage
     ├── navigation/
     │   ├── types.ts
     │   └── RootNavigator.tsx   # Home / Create / Settings
     └── screens/
         ├── HomeScreen.tsx       # Lista + banner offline — YA IMPLEMENTADO
         ├── CreateScreen.tsx     # Del proyecto semana 06 — YA IMPLEMENTADO
-        └── SettingsScreen.tsx   # Preferencias MMKV + SecureStore — TODO
+        └── SettingsScreen.tsx   # Preferencias AsyncStorage + SecureStore
 ```
 
 ## 🚀 Cómo ejecutar
@@ -54,17 +53,17 @@ starter/
 cd starter
 pnpm install
 
-# Requiere build nativo (MMKV)
-pnpm expo run:ios       # o
-pnpm expo run:android
+# Compatible con Expo Go
+pnpm start
 ```
 
 ## ✅ Requisitos Funcionales
 
-### 1. Hook `usePreferences` (MMKV)
+### 1. Hook `usePreferences` (AsyncStorage, adaptación para Expo Go)
 
 - [ ] Exporta al menos 3 preferencias: `sortOrder`, `compactMode` (o equivalentes de tu dominio), `itemsPerPage`
-- [ ] Usa `useMMKVString` / `useMMKVBoolean` / `useMMKVNumber` (reactivos)- [ ] Las preferencias persisten sin `async/await` y sin reiniciar la app
+- [ ] Usa AsyncStorage para persistir las tres preferencias
+- [ ] Las preferencias se actualizan en tiempo real y sobreviven al reinicio
 
 ### 2. Caché offline en `useItems` (AsyncStorage)
 
@@ -72,7 +71,7 @@ pnpm expo run:android
 - [ ] Carga desde caché cuando la llamada de red falla
 - [ ] `HomeScreen` muestra un banner "⚠️ Mostrando datos sin red" cuando se usa caché
 
-### 3. `SettingsScreen` (MMKV + SecureStore)
+### 3. `SettingsScreen` (AsyncStorage + SecureStore)
 
 - [ ] Muestra switches/pickers para cada preferencia de `usePreferences`
 - [ ] Persiste los cambios en tiempo real (sin botón de "Guardar")
@@ -87,7 +86,7 @@ pnpm expo run:android
 
 ## 💡 Ejemplos de Adaptación por Dominio
 
-| Dominio | Preferencias MMKV | Dato SecureStore |
+| Dominio | Preferencias locales | Dato SecureStore |
 |---------|-------------------|------------------|
 | 📖 Biblioteca | Ordenar por: título/autor/fecha | Código de empleado |
 | 💊 Farmacia | Ordenar por: nombre/precio/stock | PIN de caja |
@@ -97,12 +96,23 @@ pnpm expo run:android
 
 ## 🛠️ Entregables
 
-1. App funcional en simulador iOS y/o Android (requiere build nativo)
-2. `usePreferences.ts` completado con mínimo 3 preferencias MMKV
+1. App funcional en Expo Go sobre iOS y/o Android
+2. `usePreferences.ts` completado con mínimo 3 preferencias persistentes
 3. `useItems.ts` con caché AsyncStorage y fallback offline
-4. `SettingsScreen.tsx` completado con MMKV + SecureStore
+4. `SettingsScreen.tsx` completado con AsyncStorage + SecureStore
 5. README actualizado con descripción de tu dominio e implementación
 
 ## 📊 Criterios de Evaluación
 
 Ver [rubrica-evaluacion.md](../rubrica-evaluacion.md)
+
+## Implementación: empresa de jardinería
+
+La app gestiona solicitudes de mantenimiento de jardines. Cada registro representa
+un cliente, el servicio solicitado, el trabajador asignado y su estado.
+
+- **AsyncStorage:** orden por cliente, modo compacto e ítems visibles por página,
+  para mantener compatibilidad con Expo Go.
+- **AsyncStorage:** caché local de las solicitudes para consultar la agenda sin red.
+- **SecureStore:** código de acceso del equipo de trabajadores, mostrado únicamente
+    como confirmación o valor enmascarado.
