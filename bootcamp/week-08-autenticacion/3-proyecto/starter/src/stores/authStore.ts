@@ -1,119 +1,137 @@
 // ============================================
 // AUTH STORE — Zustand con persist + SecureStore
 // ============================================
+import axios from 'axios';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AuthUser, LoginCredentials, RegisterData } from '../types';
-import { saveTokens, clearTokens, getAccessToken, getRefreshToken } from '../services/tokenService';
+import { saveTokens, clearTokens, getRefreshToken } from '../services/tokenService';
 import * as authService from '../services/authService';
 
 interface AuthState {
-  // State
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
 
-  // Actions
-  /** Autentica al usuario, guarda tokens en SecureStore y actualiza estado */
   login: (credentials: LoginCredentials) => Promise<void>;
-  /** Registra un nuevo usuario */
   register: (data: RegisterData) => Promise<void>;
-  /** Cierra sesión y limpia todos los tokens */
   logout: () => Promise<void>;
-  /** Renueva el access token usando el refresh token almacenado */
   refreshTokens: () => Promise<void>;
-  /** Limpia el error del estado */
   clearError: () => void;
 }
+
+const buildUserFromResponse = (response: {
+  id: number;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  image?: string;
+}): AuthUser => ({
+  id: response.id,
+  username: response.username,
+  email: response.email,
+  firstName: response.firstName,
+  lastName: response.lastName,
+  image: response.image,
+  role: response.id % 2 === 0 ? 'admin' : 'customer',
+  servicePlan: response.id % 3 === 0 ? 'Plan Jardín Premium' : 'Plan Mantenimiento Verde',
+  clientsManaged: 8 + (response.id % 5),
+  assignedJobs: 3 + (response.id % 4),
+  scheduleCount: 4 + (response.id % 6),
+});
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
-      // ─── Estado inicial ────────────────────────────────
       user: null,
       isAuthenticated: false,
       isLoading: false,
       error: null,
 
-      // ─── login ─────────────────────────────────────────
       login: async (credentials: LoginCredentials) => {
-        /**
-         * TODO: Implementar la acción login.
-         *
-         * Pasos:
-         * 1. set({ isLoading: true, error: null })
-         * 2. Llamar a authService.login(credentials)
-         * 3. Guardar tokens con saveTokens({ accessToken, refreshToken })
-         * 4. Actualizar el estado: set({ user, isAuthenticated: true, isLoading: false })
-         *    - user: extraer del response (id, username, email, firstName, lastName, image)
-         * 5. En catch: set({ error: mensaje, isLoading: false })
-         *
-         * Pista:
-         * set({ isLoading: true, error: null });
-         * try {
-         *   const response = await authService.login(credentials);
-         *   await saveTokens({ accessToken: response.accessToken, refreshToken: response.refreshToken });
-         *   set({
-         *     user: { id: response.id, username: response.username, ... },
-         *     isAuthenticated: true,
-         *     isLoading: false,
-         *   });
-         * } catch (err) {
-         *   const message = axios.isAxiosError(err) ? err.response?.data?.message ?? 'Error' : 'Error';
-         *   set({ error: message, isLoading: false });
-         *   throw err; // para que el formulario pueda capturarlo
-         * }
-         */
-        throw new Error('login() no implementado aún — ver TODOs en authStore.ts');
+        set({ isLoading: true, error: null });
+
+        try {
+          const response = await authService.login(credentials);
+          await saveTokens({
+            accessToken: response.accessToken,
+            refreshToken: response.refreshToken,
+          });
+
+          set({
+            user: buildUserFromResponse(response),
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+        } catch (err) {
+          const message = axios.isAxiosError(err)
+            ? err.response?.data?.message ?? 'Credenciales inválidas'
+            : 'No se pudo iniciar sesión';
+
+          set({ error: message, isLoading: false });
+          throw err;
+        }
       },
 
-      // ─── register ──────────────────────────────────────
       register: async (data: RegisterData) => {
-        /**
-         * TODO: Implementar la acción register.
-         * Es similar a login pero llama a authService.register(data).
-         * Si el registro retorna tokens, guardarlos con saveTokens.
-         */
-        throw new Error('register() no implementado aún');
+        set({ isLoading: true, error: null });
+
+        try {
+          const response = await authService.register(data);
+          await saveTokens({
+            accessToken: response.accessToken,
+            refreshToken: response.refreshToken,
+          });
+
+          set({
+            user: buildUserFromResponse(response),
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+        } catch (err) {
+          const message = axios.isAxiosError(err)
+            ? err.response?.data?.message ?? 'No se pudo crear la cuenta'
+            : 'No se pudo crear la cuenta';
+
+          set({ error: message, isLoading: false });
+          throw err;
+        }
       },
 
-      // ─── logout ────────────────────────────────────────
       logout: async () => {
-        /**
-         * TODO: Implementar la acción logout.
-         *
-         * Pasos:
-         * 1. Llamar a clearTokens() — elimina tokens de SecureStore
-         * 2. Limpiar el estado: set({ user: null, isAuthenticated: false, error: null })
-         */
-        throw new Error('logout() no implementado aún');
+        await clearTokens();
+        set({ user: null, isAuthenticated: false, error: null, isLoading: false });
       },
 
-      // ─── refreshTokens ─────────────────────────────────
       refreshTokens: async () => {
-        /**
-         * TODO: Implementar refreshTokens.
-         *
-         * Pasos:
-         * 1. Obtener el refreshToken con getRefreshToken() de tokenService
-         * 2. Si no hay refreshToken → llamar get().logout()
-         * 3. Llamar a authService.refreshTokens(refreshToken)
-         * 4. Guardar nuevos tokens con saveTokens()
-         * 5. En catch → llamar get().logout()
-         */
-        throw new Error('refreshTokens() no implementado aún');
+        const refreshToken = await getRefreshToken();
+
+        if (!refreshToken) {
+          await get().logout();
+          return;
+        }
+
+        try {
+          const newTokens = await authService.refreshTokens(refreshToken);
+          await saveTokens({
+            accessToken: newTokens.accessToken,
+            refreshToken: newTokens.refreshToken,
+          });
+        } catch {
+          await get().logout();
+        }
       },
 
-      // ─── clearError ────────────────────────────────────
       clearError: () => set({ error: null }),
     }),
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      // partialize: solo persiste user e isAuthenticated
-      // Los tokens NO se persisten aquí — están en SecureStore
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,

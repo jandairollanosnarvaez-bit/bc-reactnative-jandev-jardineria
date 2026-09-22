@@ -51,9 +51,12 @@ export function LoginScreen({ navigation }: LoginScreenProps): React.JSX.Element
    *   }
    * };
    */
-  const onSubmit = async (_values: LoginFormValues) => {
-    // TODO: Implementar
-    Alert.alert('TODO', 'Implementa onSubmit en LoginScreen.tsx');
+  const onSubmit = async (values: LoginFormValues) => {
+    try {
+      await login(values);
+    } catch {
+      Alert.alert('Error de autenticación', 'Usuario o contraseña incorrectos.');
+    }
   };
 
   return (

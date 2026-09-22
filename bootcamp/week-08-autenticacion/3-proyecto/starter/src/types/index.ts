@@ -16,10 +16,11 @@ export interface AuthUser {
   firstName: string;
   lastName: string;
   image?: string;
-  // TODO: Agrega propiedades específicas de tu dominio
-  // Ejemplo (Biblioteca): borrowedBooksCount?: number
-  // Ejemplo (Gimnasio): membershipType?: 'basic' | 'premium'
-  // Ejemplo (Farmacia): accountBalance?: number
+  role?: 'admin' | 'customer' | 'worker';
+  servicePlan?: string;
+  clientsManaged?: number;
+  assignedJobs?: number;
+  scheduleCount?: number;
 }
 
 /** Payload decodificado del JWT */
@@ -45,7 +46,7 @@ export interface RegisterData {
   lastName?: string;
 }
 
-/** Respuesta del endpoint /auth/login y /auth/refresh */
+/** Respuesta del endpoint /auth/login */
 export interface AuthResponse extends AuthTokens {
   id: number;
   username: string;
@@ -54,3 +55,6 @@ export interface AuthResponse extends AuthTokens {
   lastName: string;
   image: string;
 }
+
+/** Respuesta del endpoint /auth/refresh */
+export interface RefreshResponse extends AuthTokens {}

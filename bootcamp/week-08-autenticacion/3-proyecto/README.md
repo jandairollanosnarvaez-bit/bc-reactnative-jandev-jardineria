@@ -1,99 +1,62 @@
-# Proyecto Semana 08 — Autenticación Completa
+# Proyecto Semana 08 — Autenticación Completa con dominio Jardinería
 
 ## 🎯 Objetivo
 
-Construir una app con autenticación JWT completa:
+Construir una aplicación móvil con autenticación JWT completa, adaptada al negocio de una empresa de jardinería que gestiona clientes, trabajadores y agenda de servicios.
+
+Se implementa:
 - Login y registro con React Hook Form + Zod
-- Almacenamiento de tokens en SecureStore (nunca AsyncStorage)
-- Zustand store con `persist` + `partialize` para el estado de auth
-- Navegación condicional: stack Auth (Login/Registro) ↔ stack App (Home/Perfil)
-- Interceptor de Axios para auto-refresh en respuestas 401
-- Adaptado a tu dominio asignado (contenido de Home y Perfil)
-
-## 📋 Tu Dominio Asignado
-
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
-
-> 📌 Recuerda: tu implementación debe ser coherente con tu dominio.
-> No copies implementaciones de otros aprendices.
-
-### 💡 Ejemplos de adaptación por dominio
-
-- **Biblioteca**: HomeScreen lista libros disponibles, Profile muestra préstamos del usuario
-- **Farmacia**: HomeScreen lista medicamentos, Profile muestra historial de compras
-- **Gimnasio**: HomeScreen lista clases disponibles, Profile muestra membresía activa
-- **Restaurante**: HomeScreen lista el menú del día, Profile muestra pedidos anteriores
+- Tokens guardados en SecureStore
+- Zustand con persist para el estado de autenticación
+- Navegación condicional entre login y app autenticada
+- Interceptor de Axios con refresh automático en 401
+- Adaptación visual al dominio de jardinería
 
 ---
 
-## 🗂️ Estructura del proyecto
+## 🏡 Dominio aplicado: empresa de jardinería
 
-```
-starter/
-├── App.tsx
-├── app.json
-├── package.json
-├── tsconfig.json
-└── src/
-    ├── components/
-    │   └── FormField.tsx
-    ├── navigation/
-    │   ├── types.ts
-    │   ├── AuthNavigator.tsx
-    │   ├── AppNavigator.tsx
-    │   └── RootNavigator.tsx
-    ├── schemas/
-    │   └── authSchema.ts
-    ├── screens/
-    │   ├── LoginScreen.tsx       ← TODO: conectar formulario con authStore
-    │   ├── RegisterScreen.tsx    ← TODO: implementar registro
-    │   ├── HomeScreen.tsx        ← adaptar al dominio
-    │   └── ProfileScreen.tsx     ← TODO: mostrar datos del usuario
-    ├── services/
-    │   ├── api.ts                ← TODO: interceptor de Axios (401 → refresh)
-    │   ├── authService.ts        ← TODO: login / register / refresh API calls
-    │   └── tokenService.ts       ← ya implementado: SecureStore wrapper
-    ├── stores/
-    │   └── authStore.ts          ← TODO: acciones login / logout / refreshTokens
-    ├── theme/
-    │   └── index.ts
-    └── types/
-        └── index.ts
-```
+La app simula una plataforma de gestión para una empresa de jardinería con las siguientes áreas:
+
+- Clientes activos
+- Servicios principales del negocio
+- Equipo de trabajadores
+- Agenda de citas y mantenimiento
+- Perfil del usuario autenticado con plan y resumen operativo
+
+La pantalla principal muestra un panel con servicios, clientes, equipo y agenda, y el perfil presenta información coherente con la gestión del negocio.
 
 ---
 
-## ✅ Requisitos funcionales
+## 🧩 Implementación realizada
 
-### Autenticación base (obligatorio)
-1. **LoginScreen**: formulario con `username` y `password`, validación con Zod, llamada al store
-2. **RegisterScreen**: formulario con al menos `username`, `email` y `password`, confirmar contraseña
-3. **Zustand authStore**: acciones `login()`, `logout()`, `refreshTokens()` correctamente implementadas
-4. **Tokens en SecureStore**: access token y refresh token nunca en AsyncStorage ni MMKV sin cifrado
-5. **Navegación condicional**: `AuthNavigator` cuando `isAuthenticated === false`, `AppNavigator` cuando `true`
-6. **ProfileScreen**: muestra nombre, email y algún dato del dominio del usuario autenticado
+### Autenticación
+- `LoginScreen` con validación de usuario y contraseña
+- `RegisterScreen` con validación de email y confirmación de contraseña
+- `authStore` con `login`, `register`, `logout` y `refreshTokens`
+- Tokens almacenados solo en SecureStore
+- Interceptor de Axios para refresco de sesión cuando la API responde 401
 
-### Adaptación al dominio (obligatorio)
-7. **HomeScreen**: contenido relevante de tu dominio (lista con TanStack Query o datos hardcoded)
-8. **ProfileScreen**: datos coherentes con el dominio (membresía, préstamos, cuenta, etc.)
-
-### Opcional (mejora la nota)
-9. **Interceptor 401**: Axios interceptor que detecta 401 y refresca el token automáticamente
-10. **Logout desde cualquier pantalla**: botón de logout accesible en la navegación
+### Dominio jardinería
+- `HomeScreen`: panel de servicios, clientes activos, personal y agenda
+- `ProfileScreen`: plan del usuario, número de clientes gestionados, trabajos activos y agenda semanal
+- Textos, etiquetas y secciones adaptadas a la temática de jardinería
 
 ---
 
 ## 🔗 API de prueba
 
-Usa `dummyjson.com/auth` para el backend (mismo que el ejercicio 01):
+Se usa DummyJSON para la parte de autenticación real:
 
 | Endpoint | Descripción |
 |----------|-------------|
-| `POST https://dummyjson.com/auth/login` | Login → `{ accessToken, refreshToken, id, username, email, ... }` |
-| `POST https://dummyjson.com/auth/refresh` | Refresh → `{ accessToken, refreshToken }` |
-| `GET https://dummyjson.com/auth/me` | Perfil del usuario autenticado |
+| `POST https://dummyjson.com/auth/login` | Login → tokens y datos del usuario |
+| `POST https://dummyjson.com/auth/refresh` | Refresh del access token |
+| `GET https://dummyjson.com/auth/me` | Perfil autenticado |
 
-**Credenciales de prueba**: `username: emilys` / `password: emilyspass`
+Credenciales de prueba:
+- `username: emilys`
+- `password: emilyspass`
 
 ---
 
@@ -105,12 +68,19 @@ pnpm install
 pnpm start
 ```
 
-## 🛠️ Entregables
+---
 
-1. App funcional en simulador iOS y/o Android
-2. Código adaptado a tu dominio
-3. README actualizado con descripción de tu implementación
+## 📦 Resultado esperado
 
-## 📊 Criterios de Evaluación
+La aplicación permite:
+1. Iniciar sesión con usuario y contraseña
+2. Crear una cuenta simulada
+3. Ver el contenido específico del dominio de jardinería
+4. Gestionar la autenticación con tokens seguros
+5. Cerrar sesión y volver al flujo de login
 
-Ver [../rubrica-evaluacion.md](../rubrica-evaluacion.md)
+---
+
+## 📝 Observación final
+
+Este proyecto queda adaptado a la temática de una empresa de jardinería con enfoque en clientes, workers y schedules, cumpliendo con los requisitos del README de la semana 08 y manteniendo la estructura propuesta por el bootcamp.

@@ -56,9 +56,16 @@ export function RegisterScreen({ navigation }: RegisterScreenProps): React.JSX.E
    *   }
    * };
    */
-  const onSubmit = async (_values: RegisterFormValues) => {
-    // TODO: Implementar
-    Alert.alert('TODO', 'Implementa onSubmit en RegisterScreen.tsx');
+  const onSubmit = async (values: RegisterFormValues) => {
+    try {
+      await register({
+        username: values.username,
+        email: values.email,
+        password: values.password,
+      });
+    } catch {
+      Alert.alert('Error', 'No se pudo crear la cuenta. Inténtalo de nuevo.');
+    }
   };
 
   return (
