@@ -16,48 +16,47 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 
 export function DetailScreen({ route }: Props): React.JSX.Element {
   const { itemId } = route.params;
-
-  // TODO: Create Animated.Values for the entrance animation.
-  // Two values needed:
-  //   opacityAnim = useRef(new Animated.Value(0)).current
-  //   translateYAnim = useRef(new Animated.Value(30)).current
+  const opacityAnim = useRef(new Animated.Value(0)).current;
+  const translateYAnim = useRef(new Animated.Value(30)).current;
 
   useEffect(() => {
-    // TODO: Use Animated.parallel to run fade in + slide up simultaneously.
-    //
-    // Animated.parallel([
-    //   Animated.timing(opacityAnim, {
-    //     toValue: 1,
-    //     duration: 500,
-    //     useNativeDriver: true,
-    //   }),
-    //   Animated.timing(translateYAnim, {
-    //     toValue: 0,
-    //     duration: 500,
-    //     useNativeDriver: true,
-    //   }),
-    // ]).start();
-  }, []);
+    Animated.parallel([
+      Animated.timing(opacityAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateYAnim, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [opacityAnim, translateYAnim]);
 
-  // Simulated item data — replace with useQuery in a real implementation.
   const item = {
     id: itemId,
-    name: `Item ${itemId}`,
+    name: `Villa Los Pinos`,
     description:
-      'Esta es la descripción detallada del item. Adapta esta pantalla a tu dominio mostrando la información relevante de cada elemento.',
+      'Servicio de mantenimiento integral con corte de césped, poda ornamental y control de maleza para áreas comunes.',
     progress: 0.72,
-    // TODO: Add domain-specific fields
+    service: 'Mantenimiento semanal',
+    worker: 'Ana García',
+    schedule: 'Lunes 08:30',
+    status: 'Confirmado',
+    priority: 'Alta',
+    materials: 'Corta césped, tijera de poda, fertilizante, guantes de jardinería',
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* TODO: Wrap this View in an Animated.View and apply the entrance animation.
-            animated style:
-              opacity: opacityAnim,
-              transform: [{ translateY: translateYAnim }]
-        */}
-        <View>
+        <Animated.View
+          style={{
+            opacity: opacityAnim,
+            transform: [{ translateY: translateYAnim }],
+          }}
+        >
           <View style={styles.card}>
             <Text style={styles.name}>{item.name}</Text>
             <Text style={styles.description}>{item.description}</Text>
@@ -69,14 +68,37 @@ export function DetailScreen({ route }: Props): React.JSX.Element {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.sectionTitle}>Detalles técnicos</Text>
+            <Text style={styles.sectionTitle}>Detalles del servicio</Text>
             <Text style={styles.detailRow}>
-              <Text style={styles.detailLabel}>ID: </Text>
-              <Text style={styles.detailValue}>{item.id}</Text>
+              <Text style={styles.detailLabel}>Cliente: </Text>
+              <Text style={styles.detailValue}>{item.name}</Text>
             </Text>
-            {/* TODO: Add domain-specific detail rows */}
+            <Text style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Servicio: </Text>
+              <Text style={styles.detailValue}>{item.service}</Text>
+            </Text>
+            <Text style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Trabajador: </Text>
+              <Text style={styles.detailValue}>{item.worker}</Text>
+            </Text>
+            <Text style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Horario: </Text>
+              <Text style={styles.detailValue}>{item.schedule}</Text>
+            </Text>
+            <Text style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Estado: </Text>
+              <Text style={styles.detailValue}>{item.status}</Text>
+            </Text>
+            <Text style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Prioridad: </Text>
+              <Text style={styles.detailValue}>{item.priority}</Text>
+            </Text>
+            <Text style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Materiales: </Text>
+              <Text style={styles.detailValue}>{item.materials}</Text>
+            </Text>
           </View>
-        </View>
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );

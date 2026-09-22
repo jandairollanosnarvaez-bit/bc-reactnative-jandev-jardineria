@@ -1,117 +1,73 @@
 # Proyecto Semana 09 — Animaciones Básicas
 
-Añade animaciones fluidas a la app de tu dominio usando `Animated API` y `LayoutAnimation`.
+Aplicación de una empresa de jardinería para gestionar clientes, trabajadores, horarios y servicios con animaciones fluidas usando `Animated API` y `LayoutAnimation`.
 
 ---
 
 ## 🎯 Objetivo
 
-Integrar al menos **3 animaciones distintas** y **1 LayoutAnimation** en la app de tu dominio.
-Las animaciones deben mejorar la experiencia del usuario, no solo existir como demostración.
+Crear una app tipo dashboard de servicios de jardinería donde el usuario pueda ver los trabajos programados, revisar el progreso de cada cliente y navegar al detalle del servicio. Se integran animaciones funcionales que mejoran la navegación y la percepción visual del estado del trabajo.
 
 ---
 
-## 📋 Tu Dominio Asignado
+## 📋 Dominio Implementado
 
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
+**Dominio**: Empresa de jardinería
 
-> 📌 Tu implementación debe ser coherente con tu dominio. No copies de otros aprendices.
+**Contexto**:
+- Clientes con jardines, viviendas o espacios corporativos
+- Trabajadores asignados a cada servicio
+- Horarios y servicios programados
+- Progreso de cada intervención para reforzar la experiencia del usuario
 
 ---
 
-## ✅ Requisitos Funcionales
+## ✅ Animaciones implementadas
 
-### 1. Animación de entrada en `DetailScreen`
+### 1. Entrada suave en `DetailScreen`
 
-Al navegar a la pantalla de detalle, el contenido debe aparecer suavemente.
-Usa `Animated.parallel` para combinar fade in + slide up.
+Cuando se abre el detalle de un servicio, el contenido aparece con:
+- `opacity: 0 → 1`
+- `translateY: 30 → 0`
+- duración: `500ms`
 
-```
-opacity: 0 → 1
-translateY: 30 → 0
-Duración: 500ms
-```
-
-**Archivo**: `src/screens/DetailScreen.tsx`
+Se usa `Animated.parallel` para animar la tarjeta de detalle de forma simultánea.
 
 ### 2. Feedback táctil en `AnimatedCard`
 
-Cada card de la lista principal debe "comprimirse" al ser presionada.
-Usa `Animated.spring` para un efecto natural con rebote.
+Cada tarjeta de servicio comprime su escala al presionarse:
+- `scale: 1 → 0.95` en `onPressIn`
+- `scale: 0.95 → 1` en `onPressOut`
 
-```
-scale: 1 → 0.95 (onPressIn)
-scale: 0.95 → 1  (onPressOut, con rebote)
-```
-
-**Archivo**: `src/components/AnimatedCard.tsx`
+Se implementa con `Animated.spring` para dar un efecto natural y con rebote.
 
 ### 3. Barra de progreso en `ProgressBar`
 
-Mostrar el progreso de algún dato relevante del dominio (inventario, completitud, etc.)
-Usa `interpolate` para ancho y color.
+La barra refleja el porcentaje realizado del trabajo de jardinería:
+- ancho animado con `interpolate` desde `0%` hasta `100%`
+- color animado con cambio de rojo a amarillo a verde
 
-```
-width: '0%' → '100%'
-color: '#ef4444' → '#facc15' → '#22c55e'
-```
-
-**Archivo**: `src/components/ProgressBar.tsx`
+Esto se usa para mostrar progreso del servicio o mantenimiento.
 
 ### 4. Entrada en cascada en `HomeScreen`
 
-Los items de la lista principal deben aparecer en cascada al cargar.
-Usa `Animated.stagger(80, [...])`.
+Los servicios aparecen con un efecto escalonado usando `Animated.stagger(80, [...])` para generar una transición visual suave al cargar la lista.
 
-**Archivo**: `src/screens/HomeScreen.tsx`
+### 5. LayoutAnimation al agregar o eliminar servicios
 
-### 5. LayoutAnimation al agregar/eliminar items
-
-Al agregar o eliminar un elemento de la lista, la transición de layout debe ser animada.
-Usa `LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut)`.
-
-> ⚠️ Android: `UIManager.setLayoutAnimationEnabledExperimental?.(true)` fuera del componente.
-
-**Archivo**: `src/screens/HomeScreen.tsx`
+Cuando se añade o elimina una tarea del listado, se dispara `LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut)` para animar la reordenación de la lista.
 
 ---
 
-## 💡 Ejemplos de Adaptación por Dominio
+## 🧩 Adaptación del dominio
 
-| Dominio | Barra de progreso | Feedback táctil |
-|---------|-------------------|-----------------|
-| Biblioteca | % de libros leídos | Card de libro |
-| Farmacia | % de stock disponible | Card de medicamento |
-| Gimnasio | % de objetivo semanal | Card de miembro |
-| Restaurante | % de mesas ocupadas | Card de platillo |
-| Hospital | % de camas disponibles | Card de paciente |
+La app representa una empresa de jardinería con estas entidades:
+- Clientes: viviendas, oficinas o propiedades con servicio programado
+- Trabajadores: personal asignado a la atención
+- Horarios: días y horas de ejecución
+- Servicios: mantenimiento, poda, fertilización, riego, control de maleza
 
----
-
-## 🗂️ Estructura del Starter
-
-```
-starter/
-├── App.tsx
-├── app.json
-├── package.json
-├── tsconfig.json
-└── src/
-    ├── components/
-    │   ├── AnimatedCard.tsx   ← TODO: spring scale feedback
-    │   ├── AnimatedButton.tsx ← TODO: timing + spring tap
-    │   └── ProgressBar.tsx    ← TODO: interpolate width + color
-    ├── navigation/
-    │   ├── types.ts
-    │   └── RootNavigator.tsx
-    ├── screens/
-    │   ├── HomeScreen.tsx     ← TODO: stagger entrance + LayoutAnimation
-    │   └── DetailScreen.tsx   ← TODO: fade in + slide up al montar
-    ├── theme/
-    │   └── index.ts
-    └── types/
-        └── index.ts
-```
+En la pantalla principal se listan los trabajos activos y se muestra un resumen de cada servicio. En detalle se muestran los datos importantes del trabajo para el cliente y la operación.
 
 ---
 
@@ -123,19 +79,19 @@ pnpm install
 pnpm start
 ```
 
-Escanea el QR con **Expo Go** en tu dispositivo o abre en simulador con `i` (iOS) o `a` (Android).
+Escanea el QR con Expo Go o ejecuta la app en un emulador usando `i` o `a`.
 
 ---
 
-## 🛠️ Entregables
+## 🛠️ Resultado esperado
 
-1. App funcional en simulador iOS y/o Android
-2. Las 5 animaciones/comportamientos implementados
-3. Sin warnings de `useNativeDriver: false` donde debería ser `true`
-4. README actualizado describiendo las animaciones implementadas en tu dominio
+1. App funcional con diseño de empresa de jardinería
+2. Cinco comportamientos animados implementados
+3. Uso correcto de `useNativeDriver` para animaciones nativas
+4. Experiencia coherente con clientes, trabajadores, horarios y servicios
 
 ---
 
-## 📊 Criterios de Evaluación
+## 📌 Nota
 
-Ver [../rubrica-evaluacion.md](../rubrica-evaluacion.md)
+El proyecto fue adaptado al dominio de jardinería, no al dominio genérico del starter, para que la experiencia refleje el caso de negocio real de una empresa de mantenimiento y cuidado del jardín.

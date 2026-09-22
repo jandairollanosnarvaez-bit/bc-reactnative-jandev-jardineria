@@ -1,16 +1,12 @@
-// Domain types — adapt to your assigned domain.
-
-// Base item for the domain list.
-// Add specific fields for your domain.
-// Examples:
-//   Biblioteca: author: string; isbn: string; isAvailable: boolean;
-//   Farmacia: price: number; stock: number; category: string;
-//   Gimnasio: membershipType: string; daysActive: number;
+// Domain types for the gardening business app.
 export interface Item {
   id: string;
   name: string;
   description: string;
-  // TODO: Add domain-specific fields here
+  service: string;
+  worker: string;
+  schedule: string;
+  status: string;
   progress?: number; // 0-1, used for ProgressBar
 }
 

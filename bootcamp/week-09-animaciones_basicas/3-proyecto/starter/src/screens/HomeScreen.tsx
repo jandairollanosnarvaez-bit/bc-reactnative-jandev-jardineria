@@ -18,95 +18,142 @@ import { COLORS, SPACING } from '../theme';
 import type { Item } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 
-// Android requires this flag to enable LayoutAnimation.
-// Must be called outside the component, at module level.
 if (Platform.OS === 'android') {
   UIManager.setLayoutAnimationEnabledExperimental?.(true);
 }
 
-// Sample data — replace with your domain's real data or useQuery call.
 const SAMPLE_ITEMS: Item[] = [
-  { id: '1', name: 'Item 1', description: 'Descripción del item 1', progress: 0.8 },
-  { id: '2', name: 'Item 2', description: 'Descripción del item 2', progress: 0.45 },
-  { id: '3', name: 'Item 3', description: 'Descripción del item 3', progress: 0.2 },
-  { id: '4', name: 'Item 4', description: 'Descripción del item 4', progress: 0.65 },
+  {
+    id: '1',
+    name: 'Villa Los Pinos',
+    description: 'Corte y poda del jardín principal',
+    service: 'Mantenimiento semanal',
+    worker: 'Ana García',
+    schedule: 'Lunes 08:30',
+    status: 'Confirmado',
+    progress: 0.82,
+  },
+  {
+    id: '2',
+    name: 'Residencia Lomas',
+    description: 'Fertilización y retiro de maleza',
+    service: 'Mantenimiento premium',
+    worker: 'Mateo Ruiz',
+    schedule: 'Martes 10:15',
+    status: 'En ruta',
+    progress: 0.64,
+  },
+  {
+    id: '3',
+    name: 'Oficinas Verdeal',
+    description: 'Poda ornamental y control de riego',
+    service: 'Servicio corporativo',
+    worker: 'Sofía Díaz',
+    schedule: 'Miércoles 16:00',
+    status: 'Pendiente',
+    progress: 0.38,
+  },
+  {
+    id: '4',
+    name: 'Jardín del Hotel',
+    description: 'Cuidado de plantas de exterior',
+    service: 'Mantenimiento hotelero',
+    worker: 'Luis Pérez',
+    schedule: 'Viernes 09:45',
+    status: 'Confirmado',
+    progress: 0.91,
+  },
 ];
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export function HomeScreen({ navigation }: Props): React.JSX.Element {
   const [items, setItems] = useState<Item[]>(SAMPLE_ITEMS);
-
-  // TODO: Create one Animated.Value per item for stagger entrance.
-  // Use useRef to avoid re-creating on each render.
-  // const itemAnims = useRef(SAMPLE_ITEMS.map(() => new Animated.Value(0))).current;
-  //
-  // Note: if items come from a remote query, initialize anims when data arrives.
+  const itemAnims = useRef<Record<string, Animated.Value>>({});
 
   useEffect(() => {
-    // TODO: Trigger Animated.stagger to animate each item in with 80ms delay.
-    // Stagger:
-    //   delay: 80
-    //   each anim: Animated.timing → { toValue: 1, duration: 400, useNativeDriver: true }
-    //
-    // Animated.stagger(
-    //   80,
-    //   itemAnims.map(anim =>
-    //     Animated.timing(anim, {
-    //       toValue: 1,
-    //       duration: 400,
-    //       useNativeDriver: true,
-    //     })
-    //   )
-    // ).start();
-  }, []);
+    const nextMap: Record<string, Animated.Value> = {};
+
+    items.forEach(item => {
+      if (!itemAnims.current[item.id]) {
+        itemAnims.current[item.id] = new Animated.Value(0);
+      }
+      nextMap[item.id] = itemAnims.current[item.id];
+    });
+
+    itemAnims.current = nextMap;
+  }, [items]);
+
+  useEffect(() => {
+    const animations = items.map(item =>
+      Animated.timing(itemAnims.current[item.id], {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      })
+    );
+
+    Animated.stagger(80, animations).start();
+  }, [items]);
 
   const handleRemoveItem = (id: string) => {
-    // TODO: Call LayoutAnimation.configureNext BEFORE setState.
-    // This will animate the layout change when the item is removed.
-    //
-    // LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setItems(prev => prev.filter(item => item.id !== id));
   };
 
   const handleAddItem = () => {
+    const nextNumber = items.length + 1;
     const newItem: Item = {
       id: Date.now().toString(),
-      name: `Item ${items.length + 1}`,
-      description: 'Nuevo item añadido dinámicamente',
-      progress: Math.random(),
+      name: `Cliente ${nextNumber}`,
+      description: 'Servicio añadido desde la agenda del día',
+      service: 'Cuidado de setos',
+      worker: 'Equipo de campo',
+      schedule: `Sábado ${String(8 + nextNumber).padStart(2, '0')}:30`,
+      status: 'Nuevo',
+      progress: Number((Math.random() * 0.8 + 0.15).toFixed(2)),
     };
-    // TODO: Call LayoutAnimation.configureNext BEFORE setState.
-    //
-    // LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setItems(prev => [...prev, newItem]);
   };
 
-  const renderItem = ({ item, index }: { item: Item; index: number }) => {
-    // TODO: Wrap the inner content in an Animated.View using itemAnims[index].
-    // Animated style:
-    //   opacity: itemAnims[index]
-    //   transform: [{ translateY: itemAnims[index].interpolate({ inputRange:[0,1], outputRange:[20,0] }) }]
+  const renderItem = ({ item }: { item: Item }) => {
+    const itemAnim = itemAnims.current[item.id] ?? new Animated.Value(0);
+    itemAnims.current[item.id] = itemAnim;
 
     return (
-      <AnimatedCard
-        onPress={() => navigation.navigate('Detail', { itemId: item.id })}
-        style={styles.card}
+      <Animated.View
+        style={{
+          opacity: itemAnim,
+          transform: [
+            {
+              translateY: itemAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [20, 0],
+              }),
+            },
+          ],
+        }}
       >
-        <Text style={styles.itemName}>{item.name}</Text>
-        <Text style={styles.itemDescription}>{item.description}</Text>
-        {item.progress !== undefined && (
-          <ProgressBar
-            progress={item.progress}
-            label="Progreso"
+        <AnimatedCard
+          onPress={() => navigation.navigate('Detail', { itemId: item.id })}
+          style={styles.card}
+        >
+          <Text style={styles.itemName}>{item.name}</Text>
+          <Text style={styles.itemDescription}>{item.description}</Text>
+          <Text style={styles.itemMeta}>{item.service}</Text>
+          <Text style={styles.itemMeta}>{item.worker} • {item.schedule}</Text>
+          {item.progress !== undefined && (
+            <ProgressBar progress={item.progress} label="Progreso" />
+          )}
+          <AnimatedButton
+            label="Eliminar"
+            variant="success"
+            onPress={() => handleRemoveItem(item.id)}
           />
-        )}
-        <AnimatedButton
-          label="Eliminar"
-          variant="success"
-          onPress={() => handleRemoveItem(item.id)}
-        />
-      </AnimatedCard>
+        </AnimatedCard>
+      </Animated.View>
     );
   };
 
@@ -120,16 +167,13 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.title}>
-              {/* TODO: Replace with your domain name */}
-              Mi Dominio
-            </Text>
-            <Text style={styles.subtitle}>{items.length} items</Text>
+            <Text style={styles.title}>Jardinería Verde</Text>
+            <Text style={styles.subtitle}>{items.length} servicios activos</Text>
           </View>
         }
         ListFooterComponent={
           <View style={styles.footer}>
-            <AnimatedButton label="+ Añadir item" onPress={handleAddItem} />
+            <AnimatedButton label="+ Añadir servicio" onPress={handleAddItem} />
           </View>
         }
       />
@@ -170,6 +214,10 @@ const styles = StyleSheet.create({
   itemDescription: {
     color: COLORS.textSecondary,
     fontSize: 13,
+  },
+  itemMeta: {
+    color: COLORS.textMuted,
+    fontSize: 12,
   },
   separator: {
     height: SPACING.md,
